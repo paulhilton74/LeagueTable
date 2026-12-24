@@ -64,6 +64,20 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["currentRemaining"].label, "1")
     }
 
+    func testSampleCameraDetectsADartAndAddsTheScore() throws {
+        let app = launchFreshApp()
+        XCTAssertTrue(app.buttons["cameraButton"].waitForExistence(timeout: 5))
+        app.buttons["cameraButton"].tap()
+        XCTAssertTrue(app.buttons["useSampleBoardButton"].waitForExistence(timeout: 4))
+        app.buttons["useSampleBoardButton"].tap()
+        XCTAssertTrue(app.buttons["scoreSampleDartButton"].waitForExistence(timeout: 3))
+        app.buttons["scoreSampleDartButton"].tap()
+        XCTAssertTrue(app.staticTexts["detectedHitLabel"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Detected Triple 20"].waitForExistence(timeout: 2) || app.staticTexts["detectedHitLabel"].label.contains("Triple 20"))
+        app.buttons["confirmCameraHitButton"].tap()
+        XCTAssertEqual(app.staticTexts["visitTotal"].label, "60")
+    }
+
     func testBoardTapScoresAndSubtractsAfterVisit() throws {
         let app = launchFreshApp()
         XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
