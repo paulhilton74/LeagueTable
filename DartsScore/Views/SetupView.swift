@@ -25,29 +25,46 @@ struct SetupView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
-                .padding(.bottom, 88)
+                .padding(.bottom, store.canContinueMatch ? 140 : 100)
             }
             .background(Theme.background.ignoresSafeArea())
-            .contentMargins(.bottom, 76, for: .scrollContent)
+            .contentMargins(.bottom, store.canContinueMatch ? 140 : 88, for: .scrollContent)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button("Start match") {
-                    store.startMatch(
-                        kind: gameKind,
-                        startingScore: startingScore,
-                        doubleOut: doubleOut,
-                        bestOf: bestOf
-                    )
+                VStack(spacing: 8) {
+                    if store.canContinueMatch {
+                        Button {
+                            store.continueMatch()
+                        } label: {
+                            Text("Continue match")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.win)
+                        .foregroundStyle(.black)
+                        .accessibilityIdentifier("continueMatchButton")
+                    }
+                    Button {
+                        store.startMatch(
+                            kind: gameKind,
+                            startingScore: startingScore,
+                            doubleOut: doubleOut,
+                            bestOf: bestOf
+                        )
+                    } label: {
+                        Text("Start match")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.gold)
+                    .foregroundStyle(.black)
+                    .disabled(store.selectedPlayers.isEmpty)
+                    .accessibilityIdentifier("startMatchButton")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.gold)
-                .foregroundStyle(.black)
-                .disabled(store.selectedPlayers.isEmpty)
-                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
                 .padding(.bottom, 8)
-                .background(Theme.background)
-                .accessibilityIdentifier("startMatchButton")
+                .frame(maxWidth: .infinity)
+                .background(Theme.background.ignoresSafeArea(edges: .bottom))
             }
             .navigationTitle("Darts")
             .navigationBarTitleDisplayMode(.inline)
@@ -109,6 +126,13 @@ struct SetupView: View {
                         }
                         .font(.caption.weight(.semibold))
                         .buttonStyle(.borderless)
+                        Button("Remove") {
+                            store.removeRosterPlayer(id: player.id)
+                        }
+                        .font(.caption.weight(.semibold))
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(Theme.bust)
+                        .accessibilityIdentifier("removePlayer-\(player.name)")
                         Toggle("Playing", isOn: Binding(
                             get: { store.selectedPlayerIDs.contains(player.id) },
                             set: { store.setPlayerSelected(player.id, isSelected: $0) }
@@ -137,7 +161,7 @@ struct SetupView: View {
                     .accessibilityIdentifier("setupAddPlayerButton")
                 }
 
-                Text("Added players stay on the roster. Tick who is playing this match.")
+                Text("Added players stay on the roster. Tick who is playing, or remove a name.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

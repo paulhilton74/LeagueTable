@@ -9,6 +9,7 @@ final class GameStore: ObservableObject {
     @Published private(set) var highScores = HighScoreBook()
     @Published var recordBreak: RecordBreak?
     @Published var isShowingSetup = true
+    @Published private(set) var canContinueMatch = false
     private var highScoreUndoStack: [HighScoreBook] = []
     @Published private(set) var roster: [RosterPlayer] = [
         RosterPlayer(name: "Player 1"),
@@ -53,11 +54,14 @@ final class GameStore: ObservableObject {
                 Player(name: "Player 2", remaining: 501)
             ])
             isShowingSetup = arguments.contains("--uitesting-setup")
+            canContinueMatch = false
         } else if let data = UserDefaults.standard.data(forKey: gameStorageKey),
                   let snapshot = try? JSONDecoder().decode(GameSnapshot.self, from: data),
                   !snapshot.players.isEmpty {
             engine = GameEngine(snapshot: snapshot)
-            isShowingSetup = false
+            // Open on the home menu. A saved match can be continued from there.
+            isShowingSetup = true
+            canContinueMatch = true
             rememberPlayers(snapshot.players.map(\.name))
             if case .matchWon = snapshot.phase,
                let savedID = UserDefaults.standard.string(forKey: recordedMatchKey) {
@@ -69,6 +73,7 @@ final class GameStore: ObservableObject {
                 Player(name: "Player 2", remaining: 501)
             ])
             isShowingSetup = true
+            canContinueMatch = false
         }
 
         loadRoster()
@@ -115,6 +120,26 @@ final class GameStore: ObservableObject {
         persist()
     }
 
+    func adjustPoints(for playerID: UUID, to value: Int) {
+        pushHighScoreUndo()
+        engine.adjustPoints(for: playerID, to: value)
+        persist()
+    }
+
+    func adjustClockTarget(for playerID: UUID, to value: Int) {
+        pushHighScoreUndo()
+        engine.adjustClockTarget(for: playerID, to: value)
+        persist()
+    }
+
+    func resetCurrentMatch() {
+        pushHighScoreUndo()
+        engine.resetMatch()
+        recordedMatchID = nil
+        recordBreak = nil
+        persist()
+    }
+
     func endVisitEarly() {
         pushHighScoreUndo()
         engine.endVisitEarly()
@@ -157,6 +182,16 @@ final class GameStore: ObservableObject {
 
     var leagueStandings: [LeagueStanding] {
         league.standings(including: roster.map(\.name))
+    }
+
+    func removeRosterPlayer(id: UUID) {
+        guard let player = roster.first(where: { $0.id == id }) else { return }
+        roster.removeAll { $0.id == id }
+        selectedPlayerIDs.remove(id)
+        if let matchPlayer = engine.players.first(where: { $0.name == player.name }), engine.players.count > 1 {
+            engine.removePlayer(id: matchPlayer.id)
+        }
+        persist()
     }
 
     func addRosterPlayer(name: String) {
@@ -213,7 +248,11 @@ final class GameStore: ObservableObject {
 
     func removePlayer(id: UUID) {
         pushHighScoreUndo()
+        let name = engine.players.first(where: { $0.id == id })?.name
         engine.removePlayer(id: id)
+        if let name, let rosterID = roster.first(where: { $0.name == name })?.id {
+            selectedPlayerIDs.remove(rosterID)
+        }
         persist()
     }
 
@@ -238,6 +277,20 @@ final class GameStore: ObservableObject {
             settings: GameSettings(kind: kind, startingScore: startingScore, doubleOut: doubleOut, bestOf: bestOf)
         )
         isShowingSetup = false
+        canContinueMatch = false
+        persist()
+    }
+
+    func continueMatch() {
+        guard canContinueMatch else { return }
+        isShowingSetup = false
+        objectWillChange.send()
+    }
+
+    func returnToHome() {
+        rememberPlayers(engine.players.map(\.name))
+        isShowingSetup = true
+        canContinueMatch = true
         persist()
     }
 
@@ -245,7 +298,9 @@ final class GameStore: ObservableObject {
         recordedMatchID = nil
         rememberPlayers(engine.players.map(\.name))
         isShowingSetup = true
+        canContinueMatch = false
         persistRoster()
+        UserDefaults.standard.removeObject(forKey: gameStorageKey)
         UserDefaults.standard.removeObject(forKey: recordedMatchKey)
         objectWillChange.send()
     }

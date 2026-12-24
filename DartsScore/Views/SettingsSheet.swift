@@ -27,7 +27,7 @@ struct SettingsSheet: View {
                     }
                     .accessibilityIdentifier("settingsNewMatchButton")
                 } footer: {
-                    Text("A new match returns to the setup screen, where double-to-win and best-of are chosen.")
+                    Text("A new match returns to the home menu, where players, games, double-to-win, and best-of are chosen.")
                 }
             }
             .navigationTitle("Settings")
