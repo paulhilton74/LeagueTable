@@ -40,11 +40,42 @@ final class GameEngineTests: XCTestCase {
         XCTAssertEqual(game.recordDart(.double(20)), .checkout)
         XCTAssertEqual(game.currentPlayer?.remaining, 0)
         XCTAssertEqual(game.currentPlayer?.legsWon, 1)
-        if case .legWon = game.phase {
+        if case .matchWon = game.phase {
             XCTAssertTrue(true)
         } else {
-            XCTFail("Expected the leg to be won")
+            XCTFail("Expected the match to be won")
         }
+    }
+
+    func testBestOfThreeNeedsTwoGames() {
+        var game = makeGame(startingScore: 40, doubleOut: true, bestOf: 3)
+        XCTAssertEqual(game.recordDart(.double(20)), .checkout)
+        if case .legWon = game.phase {
+            XCTAssertEqual(game.currentPlayer?.legsWon, 1)
+        } else {
+            XCTFail("Expected the first game to end without winning the match")
+        }
+
+        game.startNextLeg()
+        XCTAssertEqual(game.currentPlayer?.name, "Bob")
+        _ = game.recordDart(.miss())
+        _ = game.recordDart(.miss())
+        _ = game.recordDart(.miss())
+        game.confirmNextPlayer()
+        XCTAssertEqual(game.currentPlayer?.name, "Alice")
+        XCTAssertEqual(game.recordDart(.double(20)), .checkout)
+        XCTAssertEqual(game.players[0].legsWon, 2)
+        if case .matchWon = game.phase {
+            XCTAssertTrue(true)
+        } else {
+            XCTFail("Expected the best-of-three match to be won")
+        }
+    }
+
+    func testStraightOutAllowsASingleToWin() {
+        var game = makeGame(startingScore: 20, doubleOut: false)
+        XCTAssertEqual(game.recordDart(.single(20)), .checkout)
+        XCTAssertEqual(game.currentPlayer?.remaining, 0)
     }
 
     func testBullCountsAsADoubleForCheckout() {
@@ -122,13 +153,13 @@ final class GameEngineTests: XCTestCase {
         XCTAssertEqual(game.recordDart(.double(20)), .checkout)
     }
 
-    private func makeGame(startingScore: Int = 501, doubleOut: Bool = true) -> GameEngine {
+    private func makeGame(startingScore: Int = 501, doubleOut: Bool = true, bestOf: Int = 1) -> GameEngine {
         GameEngine(
             players: [
                 Player(name: "Alice", remaining: startingScore),
                 Player(name: "Bob", remaining: startingScore)
             ],
-            settings: GameSettings(startingScore: startingScore, doubleOut: doubleOut)
+            settings: GameSettings(startingScore: startingScore, doubleOut: doubleOut, bestOf: bestOf)
         )
     }
 }

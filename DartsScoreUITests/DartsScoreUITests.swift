@@ -5,6 +5,26 @@ final class DartsScoreUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    func testSetupChoosesDoubleOutAndBestOfThenLeagueStartsEmpty() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting-setup"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["startMatchButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.switches["setupDoubleOutToggle"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["setupBestOfPicker"].waitForExistence(timeout: 2) || app.staticTexts["Best of 3"].waitForExistence(timeout: 1))
+        app.buttons["startMatchButton"].tap()
+
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        let caption = app.staticTexts["matchCaption"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 2))
+        XCTAssertTrue(caption.label.contains("Best of 3"), caption.label)
+        XCTAssertTrue(caption.label.contains("Double to win"), caption.label)
+
+        app.buttons["leagueButton"].tap()
+        XCTAssertTrue(app.staticTexts["No completed matches yet."].waitForExistence(timeout: 3))
+    }
+
     func testBoardTapScoresAndSubtractsAfterVisit() throws {
         let app = launchFreshApp()
         XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))

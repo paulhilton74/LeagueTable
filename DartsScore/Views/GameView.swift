@@ -5,6 +5,7 @@ struct GameView: View {
     @State private var showPlayers = false
     @State private var showManual = false
     @State private var showSettings = false
+    @State private var showLeague = false
     @State private var showCheckoutConfirm = false
     @State private var pendingManualTotal: Int?
 
@@ -20,7 +21,10 @@ struct GameView: View {
                         portraitLayout
                     }
                     if case .legWon(let winnerID) = store.phase {
-                        winnerOverlay(winnerID: winnerID)
+                        winnerOverlay(winnerID: winnerID, matchOver: false)
+                    }
+                    if case .matchWon(let winnerID) = store.phase {
+                        winnerOverlay(winnerID: winnerID, matchOver: true)
                     }
                 }
             }
@@ -45,6 +49,10 @@ struct GameView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsSheet()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $showLeague) {
+                LeagueTableView()
                     .environmentObject(store)
             }
             .alert("Finished on a double?", isPresented: $showCheckoutConfirm) {
@@ -103,6 +111,10 @@ struct GameView: View {
 
     private var statusBanner: some View {
         VStack(spacing: 4) {
+            Text(matchCaption)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.gold)
+                .accessibilityIdentifier("matchCaption")
             Text(store.statusMessage)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(store.lastVisitWasBust ? Theme.bust : Theme.cream)
@@ -215,6 +227,14 @@ struct GameView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
+                showLeague = true
+            } label: {
+                Image(systemName: "trophy")
+            }
+            .accessibilityIdentifier("leagueButton")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
                 showPlayers = true
             } label: {
                 Label("Players", systemImage: "person.2")
@@ -223,26 +243,41 @@ struct GameView: View {
         }
     }
 
-    private func winnerOverlay(winnerID: UUID) -> some View {
+    private var matchCaption: String {
+        let format = store.settings.bestOf == 1 ? "1 game" : "Best of \(store.settings.bestOf)"
+        let finish = store.settings.doubleOut ? "Double to win" : "Straight out"
+        return "\(format) · First to \(store.gamesToWin) · \(finish) · \(store.matchScoreline)"
+    }
+
+    private func winnerOverlay(winnerID: UUID, matchOver: Bool) -> some View {
         let winner = store.players.first(where: { $0.id == winnerID })
         return ZStack {
             Color.black.opacity(0.62).ignoresSafeArea()
             VStack(spacing: 16) {
-                Text("Game shot")
+                Text(matchOver ? "Match won" : "Game shot")
                     .font(.largeTitle.weight(.heavy))
                     .foregroundStyle(Theme.gold)
                 Text(winner?.name ?? "Winner")
                     .font(.title.weight(.bold))
                     .foregroundStyle(Theme.cream)
-                if let winner {
-                    Text("Legs won: \(winner.legsWon)")
-                        .foregroundStyle(.secondary)
+                Text(store.matchScoreline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("matchScoreline")
+                if matchOver {
+                    Button("League table") { showLeague = true }
+                        .accessibilityIdentifier("matchLeagueButton")
+                    Button("New match") { store.showSetupForNewMatch() }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.gold)
+                        .foregroundStyle(.black)
+                        .accessibilityIdentifier("newMatchButton")
+                } else {
+                    Button("Next game") { store.startNextLeg() }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.gold)
+                        .foregroundStyle(.black)
+                        .accessibilityIdentifier("nextLegButton")
                 }
-                Button("Next leg") { store.startNextLeg() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.gold)
-                    .foregroundStyle(.black)
-                    .accessibilityIdentifier("nextLegButton")
                 Button("Undo") { store.undo() }
                     .disabled(!store.canUndo)
             }

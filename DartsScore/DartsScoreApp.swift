@@ -6,9 +6,21 @@ struct DartsScoreApp: App {
 
     var body: some Scene {
         WindowGroup {
-            GameView()
+            RootView()
                 .environmentObject(store)
                 .preferredColorScheme(.dark)
+        }
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject private var store: GameStore
+
+    var body: some View {
+        if store.isShowingSetup {
+            SetupView()
+        } else {
+            GameView()
         }
     }
 }

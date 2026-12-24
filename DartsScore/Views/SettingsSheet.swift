@@ -3,30 +3,23 @@ import SwiftUI
 struct SettingsSheet: View {
     @EnvironmentObject private var store: GameStore
     @Environment(\.dismiss) private var dismiss
-    @State private var startingScore = 501
-    @State private var doubleOut = true
     @State private var confirmReset = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Match") {
-                    Picker("Start score", selection: $startingScore) {
-                        Text("301").tag(301)
-                        Text("501").tag(501)
-                        Text("701").tag(701)
-                    }
-                    .accessibilityIdentifier("startScorePicker")
-                    Toggle("Double out", isOn: $doubleOut)
-                        .accessibilityIdentifier("doubleOutToggle")
+                Section("Current match") {
+                    Text("Start score \(store.settings.startingScore)")
+                    Text(store.settings.doubleOut ? "Double to win" : "Straight out")
+                    Text(store.settings.bestOf == 1 ? "1 game" : "Best of \(store.settings.bestOf)")
                 }
                 Section {
                     Button("Start new match", role: .destructive) {
                         confirmReset = true
                     }
-                    .accessibilityIdentifier("newMatchButton")
+                    .accessibilityIdentifier("settingsNewMatchButton")
                 } footer: {
-                    Text("A new match keeps the current players and resets every remaining score.")
+                    Text("A new match returns to the setup screen, where double-to-win and best-of are chosen.")
                 }
             }
             .navigationTitle("Settings")
@@ -36,13 +29,9 @@ struct SettingsSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .onAppear {
-                startingScore = store.settings.startingScore
-                doubleOut = store.settings.doubleOut
-            }
             .alert("Start a new match?", isPresented: $confirmReset) {
                 Button("Start new match", role: .destructive) {
-                    store.resetMatch(startingScore: startingScore, doubleOut: doubleOut)
+                    store.showSetupForNewMatch()
                     dismiss()
                 }
                 Button("Cancel", role: .cancel) {}

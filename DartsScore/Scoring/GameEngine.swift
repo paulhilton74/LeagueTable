@@ -4,6 +4,7 @@ enum GamePhase: Equatable, Codable {
     case throwing
     case visitComplete
     case legWon(winnerID: UUID)
+    case matchWon(winnerID: UUID)
 }
 
 enum DartOutcome: Equatable {
@@ -16,8 +17,32 @@ enum DartOutcome: Equatable {
 struct GameSettings: Equatable, Codable {
     var startingScore: Int
     var doubleOut: Bool
+    var bestOf: Int
 
-    static let standard = GameSettings(startingScore: 501, doubleOut: true)
+    private enum CodingKeys: String, CodingKey {
+        case startingScore
+        case doubleOut
+        case bestOf
+    }
+
+    static let standard = GameSettings(startingScore: 501, doubleOut: true, bestOf: 1)
+
+    var gamesToWin: Int {
+        max(1, (max(bestOf, 1) / 2) + 1)
+    }
+
+    init(startingScore: Int, doubleOut: Bool, bestOf: Int = 1) {
+        self.startingScore = startingScore
+        self.doubleOut = doubleOut
+        self.bestOf = max(1, bestOf)
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        startingScore = try container.decode(Int.self, forKey: .startingScore)
+        doubleOut = try container.decode(Bool.self, forKey: .doubleOut)
+        bestOf = try container.decodeIfPresent(Int.self, forKey: .bestOf) ?? 1
+    }
 }
 
 struct GameSnapshot: Equatable, Codable {
@@ -68,6 +93,13 @@ struct GameEngine: Equatable {
     var phase: GamePhase { snapshot.phase }
     var settings: GameSettings { snapshot.settings }
     var canUndo: Bool { !history.isEmpty }
+    var gamesToWin: Int { snapshot.settings.gamesToWin }
+
+    var matchScoreline: String {
+        snapshot.players
+            .map { "\($0.name) \($0.legsWon)" }
+            .joined(separator: " – ")
+    }
 
     var currentPlayer: Player? {
         guard snapshot.players.indices.contains(snapshot.currentPlayerIndex) else { return nil }
@@ -120,7 +152,7 @@ struct GameEngine: Equatable {
                 bustVisit(reason: "Bust — checkout must finish on a double")
                 return .bust
             }
-            checkoutCurrentPlayer()
+            finishGame(for: player.id)
             return .checkout
         }
 
@@ -142,9 +174,8 @@ struct GameEngine: Equatable {
         }
         snapshot.statusMessage = "\(snapshot.players[index].name) set to \(clamped)"
         if clamped == 0 {
-            snapshot.players[index].legsWon += 1
-            snapshot.phase = .legWon(winnerID: playerID)
-            snapshot.statusMessage = "\(snapshot.players[index].name) wins the leg"
+            snapshot.currentPlayerIndex = index
+            finishGame(for: playerID)
         }
     }
 
@@ -182,7 +213,7 @@ struct GameEngine: Equatable {
         snapshot.lastVisitTotal = nil
         snapshot.lastVisitWasBust = false
         if let player = currentPlayer {
-            snapshot.statusMessage = "New leg — \(player.name) to throw"
+            snapshot.statusMessage = "New game — \(player.name) to throw"
         }
     }
 
@@ -256,10 +287,15 @@ struct GameEngine: Equatable {
         snapshot.startingPlayerIndex = 0
         snapshot.visitDarts = []
         snapshot.visitStartRemaining = snapshot.settings.startingScore
-        snapshot.phase = snapshot.players.isEmpty ? .throwing : .throwing
+        snapshot.phase = .throwing
         snapshot.lastVisitTotal = nil
         snapshot.lastVisitWasBust = false
         snapshot.statusMessage = currentPlayer.map { "\($0.name) to throw" } ?? "Add a player to start"
+    }
+
+    mutating func startMatch(players: [Player], settings: GameSettings) {
+        history.removeAll()
+        self = GameEngine(players: players, settings: settings)
     }
 
     mutating func replaceSnapshot(_ snapshot: GameSnapshot) {
@@ -285,7 +321,7 @@ struct GameEngine: Equatable {
                 return
             }
             snapshot.players[snapshot.currentPlayerIndex].remaining = 0
-            checkoutCurrentPlayer()
+            finishGame(for: player.id)
             return
         }
 
@@ -306,13 +342,19 @@ struct GameEngine: Equatable {
         snapshot.statusMessage = reason
     }
 
-    private mutating func checkoutCurrentPlayer() {
-        guard let player = currentPlayer else { return }
-        snapshot.players[snapshot.currentPlayerIndex].remaining = 0
-        snapshot.players[snapshot.currentPlayerIndex].legsWon += 1
+    private mutating func finishGame(for playerID: UUID) {
+        guard let index = snapshot.players.firstIndex(where: { $0.id == playerID }) else { return }
+        snapshot.players[index].remaining = 0
+        snapshot.players[index].legsWon += 1
         snapshot.lastVisitWasBust = false
-        snapshot.phase = .legWon(winnerID: player.id)
-        snapshot.statusMessage = "\(player.name) wins the leg"
+        let winner = snapshot.players[index]
+        if winner.legsWon >= snapshot.settings.gamesToWin {
+            snapshot.phase = .matchWon(winnerID: winner.id)
+            snapshot.statusMessage = "\(winner.name) wins the match"
+        } else {
+            snapshot.phase = .legWon(winnerID: winner.id)
+            snapshot.statusMessage = "\(winner.name) wins the game"
+        }
     }
 
     private mutating func advanceToNextPlayer() {
@@ -331,6 +373,7 @@ struct GameEngine: Equatable {
     private func outcomeAfterApplyingVisit() -> DartOutcome {
         if snapshot.lastVisitWasBust { return .bust }
         if case .legWon = snapshot.phase { return .checkout }
+        if case .matchWon = snapshot.phase { return .checkout }
         return .recorded
     }
 

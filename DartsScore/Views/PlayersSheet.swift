@@ -16,7 +16,7 @@ struct PlayersSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(player.name)
                                     .font(.headline)
-                                Text("\(player.remaining) left · \(player.legsWon) legs")
+                                Text("\(player.remaining) left · \(player.legsWon) games")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }

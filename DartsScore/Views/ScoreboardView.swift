@@ -25,7 +25,7 @@ struct ScoreboardView: View {
             Text("\(player.remaining)")
                 .font(.system(size: 28, weight: .heavy, design: .rounded).monospacedDigit())
                 .foregroundStyle(isCurrent ? Color.black : Theme.cream)
-            Text("Legs \(player.legsWon)")
+            Text("Games \(player.legsWon)")
                 .font(.caption2)
                 .foregroundStyle(isCurrent ? Color.black.opacity(0.6) : .secondary)
         }
