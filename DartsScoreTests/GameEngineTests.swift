@@ -121,6 +121,32 @@ final class GameEngineTests: XCTestCase {
         XCTAssertEqual(game.players[0].remaining, 170)
     }
 
+    func testResetMatchRestoresStartingScores() {
+        var game = makeGame()
+        _ = game.recordDart(.triple(20))
+        game.resetMatch()
+        XCTAssertEqual(game.players[0].remaining, 501)
+        XCTAssertEqual(game.players[1].remaining, 501)
+        XCTAssertTrue(game.visitDarts.isEmpty)
+        XCTAssertEqual(game.currentPlayer?.name, "Alice")
+    }
+
+    func testAdjustClockTargetAndPoints() {
+        var clock = GameEngine(
+            players: [Player(name: "Alice", remaining: 0), Player(name: "Bob", remaining: 0)],
+            settings: GameSettings(kind: .aroundTheClock, startingScore: 0, doubleOut: false, bestOf: 1)
+        )
+        clock.adjustClockTarget(for: clock.players[1].id, to: 12)
+        XCTAssertEqual(clock.players[1].clockTarget, 12)
+
+        var countUp = GameEngine(
+            players: [Player(name: "Alice", remaining: 0), Player(name: "Bob", remaining: 0)],
+            settings: GameSettings(kind: .countUp, startingScore: 0, doubleOut: false, bestOf: 1)
+        )
+        countUp.adjustPoints(for: countUp.players[0].id, to: 45)
+        XCTAssertEqual(countUp.players[0].points, 45)
+    }
+
     func testAddAndRemovePlayers() {
         var game = makeGame()
         game.addPlayer(name: "Cara")

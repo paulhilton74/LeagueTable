@@ -26,13 +26,19 @@ struct PlayersSheet: View {
                                 renameText = player.name
                             }
                             .font(.caption)
+                            Button("Remove") {
+                                store.removePlayer(id: player.id)
+                            }
+                            .font(.caption)
+                            .disabled(store.players.count < 2)
+                            .accessibilityIdentifier("removeMatchPlayer-\(player.name)")
                         }
                         .accessibilityIdentifier("playerRow-\(player.name)")
                     }
                 } header: {
                     Text("Playing this match")
                 } footer: {
-                    Text("Players stay on the roster and keep their league scores. Choose who plays from the new match screen.")
+                    Text("Remove takes a player out of this match. They stay on the roster and keep their league scores.")
                 }
 
                 if !benchPlayers.isEmpty {
