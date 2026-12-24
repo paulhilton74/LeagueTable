@@ -9,9 +9,17 @@ struct SettingsSheet: View {
         NavigationStack {
             Form {
                 Section("Current match") {
-                    Text("Start score \(store.settings.startingScore)")
-                    Text(store.settings.doubleOut ? "Double to win" : "Straight out")
+                    Text(store.settings.kind.title)
+                    if store.settings.kind.usesCountdown {
+                        Text("Start score \(store.settings.startingScore)")
+                        Text(store.settings.doubleOut ? "Double to win" : "Straight out")
+                    }
                     Text(store.settings.bestOf == 1 ? "1 game" : "Best of \(store.settings.bestOf)")
+                }
+                Section("How to play") {
+                    ForEach(Array(store.settings.kind.instructions.enumerated()), id: \.offset) { index, step in
+                        Text("\(index + 1). \(step)")
+                    }
                 }
                 Section {
                     Button("Start new match", role: .destructive) {
@@ -37,6 +45,6 @@ struct SettingsSheet: View {
                 Button("Cancel", role: .cancel) {}
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }

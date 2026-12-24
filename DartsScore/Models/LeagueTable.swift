@@ -14,6 +14,39 @@ struct MatchRecord: Identifiable, Equatable, Codable {
     var startingScore: Int
     var winnerName: String
     var scores: [MatchGameScore]
+    var gameKind: GameKind
+
+    init(
+        id: UUID,
+        date: Date,
+        bestOf: Int,
+        doubleOut: Bool,
+        startingScore: Int,
+        winnerName: String,
+        scores: [MatchGameScore],
+        gameKind: GameKind = .x01
+    ) {
+        self.id = id
+        self.date = date
+        self.bestOf = bestOf
+        self.doubleOut = doubleOut
+        self.startingScore = startingScore
+        self.winnerName = winnerName
+        self.scores = scores
+        self.gameKind = gameKind
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        date = try container.decode(Date.self, forKey: .date)
+        bestOf = try container.decode(Int.self, forKey: .bestOf)
+        doubleOut = try container.decode(Bool.self, forKey: .doubleOut)
+        startingScore = try container.decode(Int.self, forKey: .startingScore)
+        winnerName = try container.decode(String.self, forKey: .winnerName)
+        scores = try container.decode([MatchGameScore].self, forKey: .scores)
+        gameKind = try container.decodeIfPresent(GameKind.self, forKey: .gameKind) ?? .x01
+    }
 }
 
 struct LeagueStanding: Identifiable, Equatable {

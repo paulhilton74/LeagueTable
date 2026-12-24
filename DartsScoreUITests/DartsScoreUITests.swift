@@ -20,7 +20,9 @@ final class DartsScoreUITests: XCTestCase {
         let playerTwo = app.switches["selectPlayer-Player 2"]
         XCTAssertTrue(playerTwo.waitForExistence(timeout: 2))
         playerTwo.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        scrollUntilExists(app.switches["setupDoubleOutToggle"], in: app)
         XCTAssertTrue(app.switches["setupDoubleOutToggle"].waitForExistence(timeout: 2))
+        scrollUntilExists(app.buttons["setupBestOfPicker"], in: app)
         XCTAssertTrue(app.buttons["setupBestOfPicker"].waitForExistence(timeout: 2) || app.staticTexts["Best of 3"].waitForExistence(timeout: 1))
         app.buttons["startMatchButton"].tap()
 
@@ -36,6 +38,30 @@ final class DartsScoreUITests: XCTestCase {
         app.buttons["leagueButton"].tap()
         XCTAssertTrue(app.staticTexts["Finished matches will appear here."].waitForExistence(timeout: 3))
         XCTAssertTrue(app.descendants(matching: .any)["leagueRow-Cara"].waitForExistence(timeout: 2))
+    }
+
+    func testSelectingAroundTheClockShowsInstructionsThenStarts() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting-setup"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["startMatchButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["How to play 501"].waitForExistence(timeout: 3) || app.staticTexts["gameSummary"].waitForExistence(timeout: 1))
+        let gamePicker = app.buttons["setupGamePicker"]
+        XCTAssertTrue(gamePicker.waitForExistence(timeout: 3))
+        gamePicker.tap()
+        let clock = app.buttons["Around the Clock"]
+        XCTAssertTrue(clock.waitForExistence(timeout: 3))
+        clock.tap()
+        XCTAssertTrue(app.staticTexts["How to play Around the Clock"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Start by aiming at 1. The scoreboard shows the number you need."].waitForExistence(timeout: 2))
+        app.buttons["startMatchButton"].tap()
+
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        let caption = app.staticTexts["matchCaption"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 2))
+        XCTAssertTrue(caption.label.contains("Around the Clock"), caption.label)
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "1")
     }
 
     func testBoardTapScoresAndSubtractsAfterVisit() throws {
@@ -122,6 +148,12 @@ final class DartsScoreUITests: XCTestCase {
         visitField.tap()
         visitField.typeText(total)
         app.buttons["applyVisitButton"].tap()
+    }
+
+    private func scrollUntilExists(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where !element.exists {
+            app.swipeUp()
+        }
     }
 
     private func launchFreshApp() -> XCUIApplication {

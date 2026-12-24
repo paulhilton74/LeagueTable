@@ -46,12 +46,12 @@ struct LeagueTableView: View {
                     } else {
                         ForEach(store.league.matches) { match in
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("\(match.winnerName) won · Best of \(match.bestOf)")
+                                Text("\(match.winnerName) won · \(match.gameKind.title) · Best of \(match.bestOf)")
                                     .font(.subheadline.weight(.semibold))
                                 Text(scoreline(match))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                Text("\(match.startingScore) · \(match.doubleOut ? "Double to win" : "Straight out")")
+                                Text(matchDetail(match))
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
@@ -83,6 +83,13 @@ struct LeagueTableView: View {
             .sorted { $0.key < $1.key }
             .map { "Best of \($0.key): \($0.value) won" }
             .joined(separator: " · ")
+    }
+
+    private func matchDetail(_ match: MatchRecord) -> String {
+        if match.gameKind.usesCountdown {
+            return "\(match.startingScore) · \(match.doubleOut ? "Double to win" : "Straight out")"
+        }
+        return match.gameKind.summary
     }
 
     private func scoreline(_ match: MatchRecord) -> String {
