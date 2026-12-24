@@ -24,6 +24,9 @@ struct LeagueTableView: View {
                                 Text("Games won \(row.gamesWon) · Games played \(row.gamesPlayed) · Matches played \(row.matchesPlayed)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                Text(highScoreLine(for: row.playerName))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                                 if !row.matchesWonByBestOf.isEmpty {
                                     Text(bestOfSummary(row))
                                         .font(.caption)
@@ -66,6 +69,13 @@ struct LeagueTableView: View {
                 }
             }
         }
+    }
+
+    private func highScoreLine(for playerName: String) -> String {
+        if let score = store.bestThreeDartScore(for: playerName) {
+            return "Best 3 darts: \(score)"
+        }
+        return "Best 3 darts: —"
     }
 
     private func bestOfSummary(_ row: LeagueStanding) -> String {

@@ -11,6 +11,7 @@ An iPhone and iPad app for keeping darts scores the way a match is actually play
 - Busts restore the score from the start of the visit. A match can require a double to win, or allow any finish.
 - Best-of matches continue until one player reaches the winning number of games.
 - League table of overall games won and matches won, including wins by best-of length.
+- Each player's highest 3-dart score is kept. When a player beats their record, the app shouts it out and shows a popup.
 - A saved player roster. Add players once, then tick who is playing each match. Sitting a player out keeps their league scores.
 - Manual dart entry, visit totals, and a remaining-score adjustment field.
 - Undo, early end of turn, and the next game after a checkout.

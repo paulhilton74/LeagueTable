@@ -1,4 +1,6 @@
+import AVFoundation
 import SwiftUI
+import UIKit
 
 struct GameView: View {
     @EnvironmentObject private var store: GameStore
@@ -25,6 +27,9 @@ struct GameView: View {
                     }
                     if case .matchWon(let winnerID) = store.phase {
                         winnerOverlay(winnerID: winnerID, matchOver: true)
+                    }
+                    if let recordBreak = store.recordBreak {
+                        recordBreakOverlay(recordBreak)
                     }
                 }
             }
@@ -286,5 +291,69 @@ struct GameView: View {
             .padding(24)
         }
         .accessibilityIdentifier("winnerOverlay")
+    }
+
+    private func recordBreakOverlay(_ record: RecordBreak) -> some View {
+        ZStack {
+            Color.black.opacity(0.55).ignoresSafeArea()
+            VStack(spacing: 14) {
+                Text("New record!")
+                    .font(.largeTitle.weight(.heavy))
+                    .foregroundStyle(Theme.gold)
+                Text(record.playerName)
+                    .font(.title.weight(.bold))
+                    .foregroundStyle(Theme.cream)
+                Text("\(record.score)")
+                    .font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Theme.gold)
+                    .accessibilityIdentifier("recordBreakScore")
+                Text("Highest 3-dart score. Previous best was \(record.previousScore).")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Great") {
+                    RecordShout.stop()
+                    store.dismissRecordBreak()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.gold)
+                .foregroundStyle(.black)
+                .accessibilityIdentifier("dismissRecordBreakButton")
+            }
+            .padding(28)
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(24)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("recordBreakOverlay")
+        .onAppear {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            RecordShout.announce(record)
+        }
+    }
+}
+
+private enum RecordShout {
+    private static let synthesizer = AVSpeechSynthesizer()
+
+    static func announce(_ record: RecordBreak) {
+        let message = "New record! \(record.playerName) scored \(record.score) with three darts. Previous best was \(record.previousScore)."
+        UIAccessibility.post(notification: .announcement, argument: message)
+
+        let arguments = ProcessInfo.processInfo.arguments
+        guard !arguments.contains("--uitesting"), !arguments.contains("--uitesting-setup") else { return }
+
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+
+        let utterance = AVSpeechUtterance(string: message)
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        utterance.volume = 1
+        synthesizer.speak(utterance)
+    }
+
+    static func stop() {
+        synthesizer.stopSpeaking(at: .immediate)
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

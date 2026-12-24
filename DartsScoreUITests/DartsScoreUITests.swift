@@ -73,6 +73,23 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
     }
 
+    func testBreakingAThreeDartRecordShowsAPopup() throws {
+        let app = launchFreshApp()
+        enterManualVisit(app, total: "60")
+        XCTAssertTrue(app.buttons["nextPlayerButton"].waitForExistence(timeout: 3))
+        app.buttons["nextPlayerButton"].tap()
+
+        enterManualVisit(app, total: "45")
+        XCTAssertTrue(app.buttons["nextPlayerButton"].waitForExistence(timeout: 3))
+        app.buttons["nextPlayerButton"].tap()
+
+        enterManualVisit(app, total: "100")
+        XCTAssertTrue(app.staticTexts["New record!"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["100"].waitForExistence(timeout: 2))
+        app.buttons["Great"].tap()
+        XCTAssertFalse(app.staticTexts["New record!"].waitForExistence(timeout: 1))
+    }
+
     func testManualVisitAndAdjustment() throws {
         let app = launchFreshApp()
         app.buttons["manualButton"].tap()
@@ -95,6 +112,16 @@ final class DartsScoreUITests: XCTestCase {
         remainingField.typeText("170")
         app.buttons["setRemainingButton"].tap()
         XCTAssertEqual(app.staticTexts["currentRemaining"].label, "170")
+    }
+
+    private func enterManualVisit(_ app: XCUIApplication, total: String) {
+        app.buttons["manualButton"].tap()
+        app.buttons["Visit"].tap()
+        let visitField = app.textFields["visitTotalField"]
+        XCTAssertTrue(visitField.waitForExistence(timeout: 3))
+        visitField.tap()
+        visitField.typeText(total)
+        app.buttons["applyVisitButton"].tap()
     }
 
     private func launchFreshApp() -> XCUIApplication {

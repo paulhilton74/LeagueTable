@@ -28,6 +28,9 @@ struct ScoreboardView: View {
             Text("Games \(player.legsWon)")
                 .font(.caption2)
                 .foregroundStyle(isCurrent ? Color.black.opacity(0.6) : .secondary)
+            Text(bestScoreText(for: player.name))
+                .font(.caption2)
+                .foregroundStyle(isCurrent ? Color.black.opacity(0.6) : .secondary)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -39,5 +42,12 @@ struct ScoreboardView: View {
         )
         .accessibilityIdentifier("playerCard-\(player.name)")
         .accessibilityLabel("\(player.name), \(player.remaining) remaining")
+    }
+
+    private func bestScoreText(for playerName: String) -> String {
+        if let score = store.bestThreeDartScore(for: playerName) {
+            return "Best \(score)"
+        }
+        return "Best —"
     }
 }
