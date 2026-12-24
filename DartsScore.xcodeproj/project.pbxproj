@@ -29,6 +29,7 @@
 		934BD4C29A132297CD1C6E3A /* CameraSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46C82B99E0DCA1FE096B26F2 /* CameraSessionController.swift */; };
 		93CAE763C9344DA59EB9E633 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 145C747C492A30C79FDF9C6C /* CameraPreviewView.swift */; };
 		9531FDAB61F672D32A77A198 /* BoardCalibration.swift in Sources */ = {isa = PBXBuildFile; fileRef = F689FB561DB38ACAA366CF89 /* BoardCalibration.swift */; };
+		989244B1AEFB1104C774CC29 /* AmendPlayerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C227A55193E2AA3549BBBBB3 /* AmendPlayerSheet.swift */; };
 		9A9F83054FA4D391BDEF6369 /* GameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348CCBD8CAD54BF2A3C4AB4F /* GameEngine.swift */; };
 		9BAFFC7FC00663CB59C14295 /* RosterPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7CD01A5EF213DD89BFBC43 /* RosterPlayer.swift */; };
 		9D6D514FAC6AACEF7E60415A /* GameEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E1844419E5EF2D6E496BE4 /* GameEngineTests.swift */; };
@@ -96,6 +97,7 @@
 		A81202034A40F2E59872615A /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		ADD5F964D7976EE647B9F239 /* GameKindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameKindTests.swift; sourceTree = "<group>"; };
 		C121233D87CB1C92CF41371B /* DartsScoreUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DartsScoreUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C227A55193E2AA3549BBBBB3 /* AmendPlayerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmendPlayerSheet.swift; sourceTree = "<group>"; };
 		C39D0E90E2B7AA577B768C94 /* GameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStore.swift; sourceTree = "<group>"; };
 		CE2D8127D14D0120582EFA37 /* GrayImageConversion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrayImageConversion.swift; sourceTree = "<group>"; };
 		D9599AC1337DEE26199321D1 /* DartboardGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartboardGeometryTests.swift; sourceTree = "<group>"; };
@@ -190,6 +192,7 @@
 		C7D80203054C4C84E6D4A5FD /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				C227A55193E2AA3549BBBBB3 /* AmendPlayerSheet.swift */,
 				145C747C492A30C79FDF9C6C /* CameraPreviewView.swift */,
 				7BCAFD19005E067F56DB0C47 /* CameraScoringSheet.swift */,
 				309A094F62FBA14B6EE56E92 /* DartboardView.swift */,
@@ -336,6 +339,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				989244B1AEFB1104C774CC29 /* AmendPlayerSheet.swift in Sources */,
 				9531FDAB61F672D32A77A198 /* BoardCalibration.swift in Sources */,
 				AC0D0F3084773123D27EABCC /* BoardZoom.swift in Sources */,
 				93CAE763C9344DA59EB9E633 /* CameraPreviewView.swift in Sources */,
