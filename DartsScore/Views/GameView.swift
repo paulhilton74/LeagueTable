@@ -6,6 +6,7 @@ struct GameView: View {
     @EnvironmentObject private var store: GameStore
     @State private var showPlayers = false
     @State private var showManual = false
+    @State private var showCamera = false
     @State private var showSettings = false
     @State private var showLeague = false
     @State private var showCheckoutConfirm = false
@@ -38,6 +39,10 @@ struct GameView: View {
             .toolbar { toolbar }
             .sheet(isPresented: $showPlayers) {
                 PlayersSheet()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $showCamera) {
+                CameraScoringSheet()
                     .environmentObject(store)
             }
             .sheet(isPresented: $showManual) {
@@ -197,26 +202,32 @@ struct GameView: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
-            Button("Undo") { store.undo() }
-                .disabled(!store.canUndo)
-                .accessibilityIdentifier("undoButton")
-            Button("Miss") { store.recordDart(.miss()) }
-                .disabled(store.phase != .throwing)
-                .accessibilityIdentifier("missButton")
-            Button("Manual") { showManual = true }
-                .accessibilityIdentifier("manualButton")
-            if store.phase == .visitComplete {
-                Button("Next player") { store.confirmNextPlayer() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.gold)
-                    .foregroundStyle(.black)
-                    .accessibilityIdentifier("nextPlayerButton")
-            } else {
-                Button("End turn") { store.endVisitEarly() }
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Button("Undo") { store.undo() }
+                    .disabled(!store.canUndo)
+                    .accessibilityIdentifier("undoButton")
+                Button("Miss") { store.recordDart(.miss()) }
                     .disabled(store.phase != .throwing)
-                    .accessibilityIdentifier("endTurnButton")
+                    .accessibilityIdentifier("missButton")
+                Button("Manual") { showManual = true }
+                    .accessibilityIdentifier("manualButton")
+                if store.phase == .visitComplete {
+                    Button("Next player") { store.confirmNextPlayer() }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.gold)
+                        .foregroundStyle(.black)
+                        .accessibilityIdentifier("nextPlayerButton")
+                } else {
+                    Button("End turn") { store.endVisitEarly() }
+                        .disabled(store.phase != .throwing)
+                        .accessibilityIdentifier("endTurnButton")
+                }
             }
+            Button("Camera score") { showCamera = true }
+                .disabled(store.phase != .throwing)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("cameraButton")
         }
         .buttonStyle(.bordered)
         .tint(Theme.cream)
