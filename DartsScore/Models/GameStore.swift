@@ -228,14 +228,14 @@ final class GameStore: ObservableObject {
         persist()
     }
 
-    func startMatch(startingScore: Int, doubleOut: Bool, bestOf: Int) {
+    func startMatch(kind: GameKind, startingScore: Int, doubleOut: Bool, bestOf: Int) {
         let names = selectedPlayers.map(\.name)
         guard !names.isEmpty else { return }
 
         recordedMatchID = nil
         engine.startMatch(
             players: names.map { Player(name: $0, remaining: startingScore) },
-            settings: GameSettings(startingScore: startingScore, doubleOut: doubleOut, bestOf: bestOf)
+            settings: GameSettings(kind: kind, startingScore: startingScore, doubleOut: doubleOut, bestOf: bestOf)
         )
         isShowingSetup = false
         persist()
@@ -338,7 +338,8 @@ final class GameStore: ObservableObject {
     }
 
     private func considerThreeDartVisit(playerName: String?) {
-        guard let playerName,
+        guard engine.settings.kind.tracksThreeDartRecord,
+              let playerName,
               !engine.snapshot.lastVisitWasBust,
               let total = engine.snapshot.lastVisitTotal else { return }
         let previous = highScores.bestScore(for: playerName)
@@ -358,7 +359,8 @@ final class GameStore: ObservableObject {
                 doubleOut: engine.settings.doubleOut,
                 startingScore: engine.settings.startingScore,
                 winnerName: winnerName,
-                scores: engine.players.map { MatchGameScore(playerName: $0.name, gamesWon: $0.legsWon) }
+                scores: engine.players.map { MatchGameScore(playerName: $0.name, gamesWon: $0.legsWon) },
+                gameKind: engine.settings.kind
             )
             league.record(record)
             recordedMatchID = record.id

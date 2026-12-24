@@ -22,9 +22,12 @@ struct ScoreboardView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(isCurrent ? Color.black.opacity(0.7) : Theme.cream.opacity(0.8))
                 .lineLimit(1)
-            Text("\(player.remaining)")
+            Text(primaryScore(for: player))
                 .font(.system(size: 28, weight: .heavy, design: .rounded).monospacedDigit())
                 .foregroundStyle(isCurrent ? Color.black : Theme.cream)
+            Text(scoreCaption)
+                .font(.caption2)
+                .foregroundStyle(isCurrent ? Color.black.opacity(0.6) : .secondary)
             Text("Games \(player.legsWon)")
                 .font(.caption2)
                 .foregroundStyle(isCurrent ? Color.black.opacity(0.6) : .secondary)
@@ -41,7 +44,23 @@ struct ScoreboardView: View {
                 .stroke(isCurrent ? Theme.gold : Color.white.opacity(0.06), lineWidth: 1)
         )
         .accessibilityIdentifier("playerCard-\(player.name)")
-        .accessibilityLabel("\(player.name), \(player.remaining) remaining")
+        .accessibilityLabel("\(player.name), \(scoreCaption) \(primaryScore(for: player))")
+    }
+
+    private var scoreCaption: String {
+        switch store.settings.kind {
+        case .x01: return "Left"
+        case .aroundTheClock: return "Aim"
+        case .cricket, .shanghai, .countUp: return "Score"
+        }
+    }
+
+    private func primaryScore(for player: Player) -> String {
+        switch store.settings.kind {
+        case .x01: return "\(player.remaining)"
+        case .aroundTheClock: return player.clockLabel
+        case .cricket, .shanghai, .countUp: return "\(player.points)"
+        }
     }
 
     private func bestScoreText(for playerName: String) -> String {
