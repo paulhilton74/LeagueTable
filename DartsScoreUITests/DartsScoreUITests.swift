@@ -47,10 +47,7 @@ final class DartsScoreUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["startMatchButton"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["How to play 501"].waitForExistence(timeout: 3) || app.staticTexts["gameSummary"].waitForExistence(timeout: 1))
-        let gamePicker = app.buttons["setupGamePicker"]
-        XCTAssertTrue(gamePicker.waitForExistence(timeout: 3))
-        gamePicker.tap()
-        let clock = app.buttons["Around the Clock"]
+        let clock = app.buttons["setupGame-Around the Clock"]
         XCTAssertTrue(clock.waitForExistence(timeout: 3))
         clock.tap()
         XCTAssertTrue(app.staticTexts["How to play Around the Clock"].waitForExistence(timeout: 3))
