@@ -13,6 +13,7 @@
 		0DE15B2EBD1EC40BD89114C5 /* HighScoreBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FA8A15F8834B919E25A7C6 /* HighScoreBook.swift */; };
 		1C933A972DFB90C783F6E667 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C97990961C0C7B8A9E1F822 /* Theme.swift */; };
 		315D0F10E7DE016CAE9EF2C7 /* DartboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 309A094F62FBA14B6EE56E92 /* DartboardView.swift */; };
+		31DE836E1FC38B2A74876E68 /* BoardZoomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2966BB0AD967A02E5F348FE4 /* BoardZoomTests.swift */; };
 		3B6E7E21B9539072748390F0 /* DartsScoreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2237315D16AFE890F3E23949 /* DartsScoreApp.swift */; };
 		3E264B9ABDAAFE96EEB250AB /* GrayImageConversion.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE2D8127D14D0120582EFA37 /* GrayImageConversion.swift */; };
 		430C5AC3EBA5293370CBE1A0 /* DartboardGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C47BCA104B6F3835FAE29D /* DartboardGeometry.swift */; };
@@ -34,6 +35,7 @@
 		A068E9975C5A7FFF52B63910 /* GameKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AC66FA1D1C6E87006A454E6 /* GameKind.swift */; };
 		A60F27B8DE1FAE5EA23355DA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2700801BDD0671BF252A8373 /* Assets.xcassets */; };
 		A6454B9DE5EABEDA6C4EAA64 /* ManualEntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B30239F3542DA5DA5B09B4 /* ManualEntrySheet.swift */; };
+		AC0D0F3084773123D27EABCC /* BoardZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 068B5B97212CE2C1AEDF32E7 /* BoardZoom.swift */; };
 		BDFE1CB9BEE1E50B0CE5F747 /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F6202126A88115122DFF25A /* Player.swift */; };
 		C910E1F8F38CBCD934249340 /* DartHit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05B6043528FCC3C5E2EA8CDE /* DartHit.swift */; };
 		DC07570465A911D22ED92367 /* LeagueTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F749FBC3392E5D76F0FF0C0 /* LeagueTable.swift */; };
@@ -65,6 +67,7 @@
 /* Begin PBXFileReference section */
 		0280C0B5F3E50649C4A69209 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		05B6043528FCC3C5E2EA8CDE /* DartHit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartHit.swift; sourceTree = "<group>"; };
+		068B5B97212CE2C1AEDF32E7 /* BoardZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardZoom.swift; sourceTree = "<group>"; };
 		06B30239F3542DA5DA5B09B4 /* ManualEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualEntrySheet.swift; sourceTree = "<group>"; };
 		0A4E636C6A917C9EA38A79FA /* DartsScoreUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartsScoreUITests.swift; sourceTree = "<group>"; };
 		0F7970DEA78A4E37744D2599 /* CheckoutSuggester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutSuggester.swift; sourceTree = "<group>"; };
@@ -72,6 +75,7 @@
 		1C0A2EA3EF6E14AF6FA11B7D /* LeagueTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueTableView.swift; sourceTree = "<group>"; };
 		2237315D16AFE890F3E23949 /* DartsScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartsScoreApp.swift; sourceTree = "<group>"; };
 		2700801BDD0671BF252A8373 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2966BB0AD967A02E5F348FE4 /* BoardZoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardZoomTests.swift; sourceTree = "<group>"; };
 		2AC66FA1D1C6E87006A454E6 /* GameKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameKind.swift; sourceTree = "<group>"; };
 		309A094F62FBA14B6EE56E92 /* DartboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartboardView.swift; sourceTree = "<group>"; };
 		348CCBD8CAD54BF2A3C4AB4F /* GameEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameEngine.swift; sourceTree = "<group>"; };
@@ -142,6 +146,7 @@
 		AD626FC647994A63E664FD57 /* DartsScoreTests */ = {
 			isa = PBXGroup;
 			children = (
+				2966BB0AD967A02E5F348FE4 /* BoardZoomTests.swift */,
 				8E0E2B92AA6553A59BDA287F /* CameraScoringTests.swift */,
 				D9599AC1337DEE26199321D1 /* DartboardGeometryTests.swift */,
 				90E1844419E5EF2D6E496BE4 /* GameEngineTests.swift */,
@@ -204,6 +209,7 @@
 			isa = PBXGroup;
 			children = (
 				F689FB561DB38ACAA366CF89 /* BoardCalibration.swift */,
+				068B5B97212CE2C1AEDF32E7 /* BoardZoom.swift */,
 				0F7970DEA78A4E37744D2599 /* CheckoutSuggester.swift */,
 				F7C47BCA104B6F3835FAE29D /* DartboardGeometry.swift */,
 				E4083BBA1EBAA4A2D3C6B74F /* DartTipDetector.swift */,
@@ -331,6 +337,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9531FDAB61F672D32A77A198 /* BoardCalibration.swift in Sources */,
+				AC0D0F3084773123D27EABCC /* BoardZoom.swift in Sources */,
 				93CAE763C9344DA59EB9E633 /* CameraPreviewView.swift in Sources */,
 				03303CAFCA94B6AC4EFA70FF /* CameraScoringSheet.swift in Sources */,
 				934BD4C29A132297CD1C6E3A /* CameraSessionController.swift in Sources */,
@@ -364,6 +371,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				31DE836E1FC38B2A74876E68 /* BoardZoomTests.swift in Sources */,
 				7DCA0B5B237764F49A0EDF69 /* CameraScoringTests.swift in Sources */,
 				67936FEEDBD2C9CDEFD22F6E /* DartboardGeometryTests.swift in Sources */,
 				9D6D514FAC6AACEF7E60415A /* GameEngineTests.swift in Sources */,

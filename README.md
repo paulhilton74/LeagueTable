@@ -6,7 +6,7 @@ An iPhone and iPad app for keeping darts scores the way a match is actually play
 
 - Start screen for players, game, and best-of length. Each game shows numbered instructions before the match starts.
 - Games: 501, Around the Clock, Cricket, Shanghai, and Count Up. 501 can start at 301, 501, or 701, with double-to-win or straight out.
-- Visual dartboard. Tap a bed to score singles, doubles, triples, the outer bull, the bullseye, or a miss.
+- Visual dartboard. Tap a bed to score singles, doubles, triples, the outer bull, the bullseye, or a miss. Pinch, or use the zoom buttons, to enlarge the board and drag to the doubles and trebles.
 - Camera scoring. Face the phone toward a real board, mark the bull, the outer double, and the 20, then score each dart from the picture. Confirm the detected score, or change it if the dart was misread. A sample board is available when no camera is present.
 - Each visit shows the three darts, the visit total, and the remaining score after subtraction.
 - Busts restore the score from the start of the visit. A match can require a double to win, or allow any finish.
