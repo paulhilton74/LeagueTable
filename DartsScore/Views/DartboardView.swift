@@ -7,10 +7,30 @@ struct DartboardView: View {
 
     @State private var marker: CGPoint?
     @State private var flashLabel: String?
+    @State private var zoom = BoardZoom()
+    @State private var pinchStart: CGFloat = 1
+    @State private var panStart: CGSize = .zero
 
     var body: some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
+            let controlsHeight: CGFloat = 36
+            let side = min(proxy.size.width, max(0, proxy.size.height - controlsHeight - 4))
+            VStack(spacing: 4) {
+                boardSurface(side: side)
+                zoomControls(side: side)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .onChange(of: lastHit?.id) { _, newValue in
+            if newValue == nil {
+                marker = nil
+                flashLabel = nil
+            }
+        }
+    }
+
+    private func boardSurface(side: CGFloat) -> some View {
+        ZStack {
             ZStack {
                 Canvas { context, size in
                     drawBoard(context: context, size: size)
@@ -25,48 +45,146 @@ struct DartboardView: View {
                         .position(marker)
                         .allowsHitTesting(false)
                 }
-
-                if let flashLabel {
-                    Text(flashLabel)
-                        .font(.system(size: 28, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Theme.gold)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 6)
-                        .background(.black.opacity(0.72), in: Capsule())
-                        .allowsHitTesting(false)
-                }
             }
             .frame(width: side, height: side)
-            .contentShape(Rectangle())
-            .gesture(
-                SpatialTapGesture()
-                    .onEnded { value in
-                        guard enabled else { return }
-                        handleTap(value.location, side: side)
-                    }
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityIdentifier("dartboard")
-            .accessibilityLabel("Dartboard")
-            .accessibilityHint("Tap where the dart landed")
-            .accessibilityAddTraits(.allowsDirectInteraction)
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .onChange(of: lastHit?.id) { _, newValue in
-            if newValue == nil {
-                marker = nil
-                flashLabel = nil
+            .scaleEffect(zoom.scale)
+            .offset(zoom.pan)
+
+            if let flashLabel {
+                Text(flashLabel)
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Theme.gold)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(.black.opacity(0.72), in: Capsule())
+                    .allowsHitTesting(false)
             }
         }
+        .frame(width: side, height: side)
+        .clipped()
+        .contentShape(Rectangle())
+        .gesture(boardGestures(side: side))
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("dartboard")
+        .accessibilityLabel("Dartboard")
+        .accessibilityValue(zoom.scale > 1.01 ? "Zoomed \(zoomLabel)" : "Full board")
+        .accessibilityHint("Tap where the dart landed. Pinch to zoom in on doubles and trebles.")
+        .accessibilityAddTraits(.allowsDirectInteraction)
+    }
+
+    private func zoomControls(side: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            if zoom.scale <= 1.01 {
+                Text("Pinch or tap + to zoom")
+                    .foregroundStyle(Theme.cream.opacity(0.85))
+                    .accessibilityIdentifier("zoomHint")
+            } else {
+                Text("\(zoomLabel) · drag to aim")
+                    .foregroundStyle(Theme.gold)
+                    .accessibilityIdentifier("zoomLevel")
+            }
+
+            Spacer(minLength: 4)
+
+            zoomButton(systemName: "minus.magnifyingglass", identifier: "zoomOutButton", label: "Zoom out") {
+                applyScale(zoom.scale - 0.75, side: side)
+            }
+            .disabled(zoom.scale <= BoardZoom.minimumScale + 0.01)
+            .opacity(zoom.scale <= BoardZoom.minimumScale + 0.01 ? 0.35 : 1)
+
+            zoomButton(systemName: "plus.magnifyingglass", identifier: "zoomInButton", label: "Zoom in") {
+                applyScale(zoom.scale + 0.75, side: side)
+            }
+            .disabled(zoom.scale >= BoardZoom.maximumScale - 0.01)
+            .opacity(zoom.scale >= BoardZoom.maximumScale - 0.01 ? 0.35 : 1)
+
+            if zoom.scale > 1.01 {
+                Button {
+                    applyScale(1, side: side)
+                } label: {
+                    Text("Full board")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.cream)
+                        .padding(.horizontal, 8)
+                        .frame(height: 32)
+                        .background(.black.opacity(0.62), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("zoomResetButton")
+                .accessibilityLabel("Show the full board")
+            }
+        }
+        .font(.caption.weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .frame(height: 36)
+        .padding(.horizontal, 2)
+    }
+
+    private func zoomButton(systemName: String, identifier: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.cream)
+                .frame(width: 32, height: 32)
+                .background(.black.opacity(0.62), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(label)
+    }
+
+    private var zoomLabel: String {
+        String(format: "%.1f×", zoom.scale)
+    }
+
+    private func boardGestures(side: CGFloat) -> some Gesture {
+        let tap = SpatialTapGesture()
+            .onEnded { value in
+                guard enabled else { return }
+                handleTap(value.location, side: side)
+            }
+
+        let pinch = MagnifyGesture()
+            .onChanged { value in
+                zoom.setScale(pinchStart * value.magnification, side: side)
+            }
+            .onEnded { _ in
+                pinchStart = zoom.scale
+                panStart = zoom.pan
+            }
+
+        let pan = DragGesture(minimumDistance: 12)
+            .onChanged { value in
+                guard zoom.scale > BoardZoom.minimumScale + 0.01 else { return }
+                zoom.setPan(
+                    CGSize(
+                        width: panStart.width + value.translation.width,
+                        height: panStart.height + value.translation.height
+                    ),
+                    side: side
+                )
+            }
+            .onEnded { _ in
+                panStart = zoom.pan
+            }
+
+        return tap.simultaneously(with: pinch).simultaneously(with: pan)
+    }
+
+    private func applyScale(_ newScale: CGFloat, side: CGFloat) {
+        zoom.setScale(newScale, side: side)
+        pinchStart = zoom.scale
+        panStart = zoom.pan
     }
 
     private func handleTap(_ location: CGPoint, side: CGFloat) {
+        let boardLocation = zoom.boardPoint(fromScreen: location, side: side)
         let layout = BoardLayout(side: side)
-        let dx = Double(location.x - layout.center.x) / Double(layout.scoringRadius)
-        let dy = Double(location.y - layout.center.y) / Double(layout.scoringRadius)
+        let dx = Double(boardLocation.x - layout.center.x) / Double(layout.scoringRadius)
+        let dy = Double(boardLocation.y - layout.center.y) / Double(layout.scoringRadius)
         let hit = DartboardGeometry.hit(normalizedX: dx, normalizedY: dy)
-        marker = location
+        marker = boardLocation
         flashLabel = hit.shortLabel
         onHit(hit)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
