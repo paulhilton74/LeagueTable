@@ -10,7 +10,7 @@ struct PlayersSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Players") {
+                Section {
                     ForEach(store.players) { player in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -25,19 +25,28 @@ struct PlayersSheet: View {
                                 renameID = player.id
                                 renameText = player.name
                             }
-                            .buttonStyle(.borderless)
                             .font(.caption)
-                            Button("Remove", role: .destructive) {
-                                store.removePlayer(id: player.id)
-                            }
-                            .buttonStyle(.borderless)
-                            .font(.caption)
-                            .disabled(store.players.count <= 1)
-                            .accessibilityIdentifier("removePlayer-\(player.name)")
-                            .accessibilityLabel("Remove \(player.name)")
                         }
-                        .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("playerRow-\(player.name)")
+                    }
+                } header: {
+                    Text("Playing this match")
+                } footer: {
+                    Text("Players stay on the roster and keep their league scores. Choose who plays from the new match screen.")
+                }
+
+                if !benchPlayers.isEmpty {
+                    Section("Roster") {
+                        ForEach(benchPlayers) { player in
+                            HStack {
+                                Text(player.name)
+                                Spacer()
+                                Button("Add to match") {
+                                    store.addPlayer(name: player.name)
+                                }
+                                .accessibilityIdentifier("addRosterPlayer-\(player.name)")
+                            }
+                        }
                     }
                 }
 
@@ -78,5 +87,10 @@ struct PlayersSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private var benchPlayers: [RosterPlayer] {
+        let playing = Set(store.players.map(\.name))
+        return store.roster.filter { !playing.contains($0.name) }
     }
 }

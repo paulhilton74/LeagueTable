@@ -7,13 +7,19 @@ final class GameStore: ObservableObject {
     @Published private(set) var engine: GameEngine
     @Published private(set) var league = LeagueBook()
     @Published var isShowingSetup = true
-    @Published var setupPlayers: [String] = ["Player 1", "Player 2"]
+    @Published private(set) var roster: [RosterPlayer] = [
+        RosterPlayer(name: "Player 1"),
+        RosterPlayer(name: "Player 2")
+    ]
+    @Published var selectedPlayerIDs: Set<UUID> = []
 
     private let gameStorageKey = "darts.game.snapshot.v2"
     private let leagueStorageKey = "darts.league.book.v1"
     private let setupStorageKey = "darts.setup.players.v1"
+    private let rosterStorageKey = "darts.roster.v1"
+    private let selectedStorageKey = "darts.roster.selected.v1"
     private let recordedMatchKey = "darts.league.recordedMatch.v1"
-    private var recordedMatchID: UUID?
+    private var recordedMatchID: UUID? = nil
 
     init() {
         let arguments = ProcessInfo.processInfo.arguments
@@ -22,16 +28,14 @@ final class GameStore: ObservableObject {
             UserDefaults.standard.removeObject(forKey: gameStorageKey)
             UserDefaults.standard.removeObject(forKey: leagueStorageKey)
             UserDefaults.standard.removeObject(forKey: setupStorageKey)
+            UserDefaults.standard.removeObject(forKey: rosterStorageKey)
+            UserDefaults.standard.removeObject(forKey: selectedStorageKey)
             UserDefaults.standard.removeObject(forKey: "darts.game.snapshot.v1")
         }
 
         if let data = UserDefaults.standard.data(forKey: leagueStorageKey),
            let savedLeague = try? JSONDecoder().decode(LeagueBook.self, from: data) {
             league = savedLeague
-        }
-
-        if let savedPlayers = UserDefaults.standard.stringArray(forKey: setupStorageKey), savedPlayers.count >= 1 {
-            setupPlayers = savedPlayers
         }
 
         if resetForTesting || arguments.contains("--uitesting-setup") {
@@ -45,7 +49,7 @@ final class GameStore: ObservableObject {
                   !snapshot.players.isEmpty {
             engine = GameEngine(snapshot: snapshot)
             isShowingSetup = false
-            setupPlayers = snapshot.players.map(\.name)
+            rememberPlayers(snapshot.players.map(\.name))
             if case .matchWon = snapshot.phase,
                let savedID = UserDefaults.standard.string(forKey: recordedMatchKey) {
                 recordedMatchID = UUID(uuidString: savedID)
@@ -57,6 +61,8 @@ final class GameStore: ObservableObject {
             ])
             isShowingSetup = true
         }
+
+        loadRoster()
     }
 
     var players: [Player] { engine.players }
@@ -110,8 +116,61 @@ final class GameStore: ObservableObject {
         persist()
     }
 
+    var selectedPlayers: [RosterPlayer] {
+        roster.filter { selectedPlayerIDs.contains($0.id) }
+    }
+
+    var leagueStandings: [LeagueStanding] {
+        league.standings(including: roster.map(\.name))
+    }
+
+    func addRosterPlayer(name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let player = RosterPlayer(name: uniqueRosterName(trimmed))
+        roster.append(player)
+        selectedPlayerIDs.insert(player.id)
+        persistRoster()
+        objectWillChange.send()
+    }
+
+    func setPlayerSelected(_ id: UUID, isSelected: Bool) {
+        guard roster.contains(where: { $0.id == id }) else { return }
+        if isSelected {
+            selectedPlayerIDs.insert(id)
+        } else {
+            selectedPlayerIDs.remove(id)
+        }
+        persistRoster()
+        objectWillChange.send()
+    }
+
+    func renameRosterPlayer(id: UUID, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let index = roster.firstIndex(where: { $0.id == id }) else { return }
+        let oldName = roster[index].name
+        roster[index].name = uniqueRosterName(trimmed, excluding: id)
+        renameLeagueHistory(from: oldName, to: roster[index].name)
+        if let matchIndex = engine.players.firstIndex(where: { $0.name == oldName }) {
+            engine.renamePlayer(id: engine.players[matchIndex].id, to: roster[index].name)
+        }
+        persist()
+    }
+
     func addPlayer(name: String) {
-        engine.addPlayer(name: name)
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        if let existing = roster.first(where: { $0.name.compare(trimmed, options: .caseInsensitive) == .orderedSame }) {
+            if !engine.players.contains(where: { $0.name == existing.name }) {
+                engine.addPlayer(name: existing.name)
+            }
+            selectedPlayerIDs.insert(existing.id)
+        } else {
+            let player = RosterPlayer(name: uniqueRosterName(trimmed))
+            roster.append(player)
+            selectedPlayerIDs.insert(player.id)
+            engine.addPlayer(name: player.name)
+        }
         persist()
     }
 
@@ -121,17 +180,19 @@ final class GameStore: ObservableObject {
     }
 
     func renamePlayer(id: UUID, to name: String) {
+        let oldName = engine.players.first(where: { $0.id == id })?.name
         engine.renamePlayer(id: id, to: name)
+        if let oldName, let rosterID = roster.first(where: { $0.name == oldName })?.id {
+            renameRosterPlayer(id: rosterID, to: name)
+            return
+        }
         persist()
     }
 
-    func startMatch(playerNames: [String], startingScore: Int, doubleOut: Bool, bestOf: Int) {
-        let names = playerNames
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        guard names.count >= 1 else { return }
+    func startMatch(startingScore: Int, doubleOut: Bool, bestOf: Int) {
+        let names = selectedPlayers.map(\.name)
+        guard !names.isEmpty else { return }
 
-        setupPlayers = names
         recordedMatchID = nil
         engine.startMatch(
             players: names.map { Player(name: $0, remaining: startingScore) },
@@ -143,9 +204,9 @@ final class GameStore: ObservableObject {
 
     func showSetupForNewMatch() {
         recordedMatchID = nil
-        setupPlayers = engine.players.map(\.name)
+        rememberPlayers(engine.players.map(\.name))
         isShowingSetup = true
-        persistSetupPlayers()
+        persistRoster()
         UserDefaults.standard.removeObject(forKey: recordedMatchKey)
         objectWillChange.send()
     }
@@ -158,7 +219,7 @@ final class GameStore: ObservableObject {
         if let data = try? JSONEncoder().encode(league) {
             UserDefaults.standard.set(data, forKey: leagueStorageKey)
         }
-        persistSetupPlayers()
+        persistRoster()
         if let recordedMatchID {
             UserDefaults.standard.set(recordedMatchID.uuidString, forKey: recordedMatchKey)
         } else {
@@ -167,8 +228,64 @@ final class GameStore: ObservableObject {
         objectWillChange.send()
     }
 
-    private func persistSetupPlayers() {
-        UserDefaults.standard.set(setupPlayers, forKey: setupStorageKey)
+    private func persistRoster() {
+        if let data = try? JSONEncoder().encode(roster) {
+            UserDefaults.standard.set(data, forKey: rosterStorageKey)
+        }
+        UserDefaults.standard.set(selectedPlayerIDs.map(\.uuidString), forKey: selectedStorageKey)
+        UserDefaults.standard.set(roster.map(\.name), forKey: setupStorageKey)
+    }
+
+    private func loadRoster() {
+        if let data = UserDefaults.standard.data(forKey: rosterStorageKey),
+           let saved = try? JSONDecoder().decode([RosterPlayer].self, from: data),
+           !saved.isEmpty {
+            roster = saved
+        } else if let savedPlayers = UserDefaults.standard.stringArray(forKey: setupStorageKey), !savedPlayers.isEmpty {
+            roster = savedPlayers.map { RosterPlayer(name: $0) }
+        }
+
+        if let savedIDs = UserDefaults.standard.stringArray(forKey: selectedStorageKey) {
+            let ids = Set(savedIDs.compactMap(UUID.init(uuidString:)))
+            selectedPlayerIDs = ids.intersection(Set(roster.map(\.id)))
+        }
+        if selectedPlayerIDs.isEmpty {
+            selectedPlayerIDs = Set(roster.map(\.id))
+        }
+    }
+
+    private func rememberPlayers(_ names: [String]) {
+        for name in names {
+            if !roster.contains(where: { $0.name == name }) {
+                roster.append(RosterPlayer(name: name))
+            }
+        }
+        let playing = Set(roster.filter { names.contains($0.name) }.map(\.id))
+        if !playing.isEmpty {
+            selectedPlayerIDs = playing
+        }
+    }
+
+    private func uniqueRosterName(_ name: String, excluding id: UUID? = nil) -> String {
+        let existing = Set(roster.filter { $0.id != id }.map(\.name))
+        if !existing.contains(name) { return name }
+        var suffix = 2
+        while existing.contains("\(name) \(suffix)") {
+            suffix += 1
+        }
+        return "\(name) \(suffix)"
+    }
+
+    private func renameLeagueHistory(from oldName: String, to newName: String) {
+        guard oldName != newName else { return }
+        for index in league.matches.indices {
+            if league.matches[index].winnerName == oldName {
+                league.matches[index].winnerName = newName
+            }
+            for scoreIndex in league.matches[index].scores.indices where league.matches[index].scores[scoreIndex].playerName == oldName {
+                league.matches[index].scores[scoreIndex].playerName = newName
+            }
+        }
     }
 
     private func syncLeague() {

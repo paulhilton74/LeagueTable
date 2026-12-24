@@ -29,8 +29,18 @@ struct LeagueStanding: Identifiable, Equatable {
 struct LeagueBook: Equatable, Codable {
     var matches: [MatchRecord] = []
 
-    var standings: [LeagueStanding] {
+    func standings(including rosterNames: [String] = []) -> [LeagueStanding] {
         var table: [String: LeagueStanding] = [:]
+        for name in rosterNames {
+            table[name] = LeagueStanding(
+                playerName: name,
+                gamesWon: 0,
+                gamesPlayed: 0,
+                matchesWon: 0,
+                matchesPlayed: 0,
+                matchesWonByBestOf: [:]
+            )
+        }
 
         for match in matches {
             let gamesInMatch = match.scores.reduce(0) { $0 + $1.gamesWon }
@@ -59,6 +69,10 @@ struct LeagueBook: Equatable, Codable {
             if $0.gamesWon != $1.gamesWon { return $0.gamesWon > $1.gamesWon }
             return $0.playerName.localizedCaseInsensitiveCompare($1.playerName) == .orderedAscending
         }
+    }
+
+    var standings: [LeagueStanding] {
+        standings()
     }
 
     mutating func record(_ match: MatchRecord) {

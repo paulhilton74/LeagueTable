@@ -20,6 +20,7 @@
 		85AB4F54A6A05BF913868840 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0280C0B5F3E50649C4A69209 /* SetupView.swift */; };
 		8DC4AC4007179082AE9EB10B /* ScoreboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C91C2DC096CA85F5F52A29 /* ScoreboardView.swift */; };
 		9A9F83054FA4D391BDEF6369 /* GameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348CCBD8CAD54BF2A3C4AB4F /* GameEngine.swift */; };
+		9BAFFC7FC00663CB59C14295 /* RosterPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7CD01A5EF213DD89BFBC43 /* RosterPlayer.swift */; };
 		9D6D514FAC6AACEF7E60415A /* GameEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E1844419E5EF2D6E496BE4 /* GameEngineTests.swift */; };
 		A60F27B8DE1FAE5EA23355DA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2700801BDD0671BF252A8373 /* Assets.xcassets */; };
 		A6454B9DE5EABEDA6C4EAA64 /* ManualEntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B30239F3542DA5DA5B09B4 /* ManualEntrySheet.swift */; };
@@ -65,6 +66,7 @@
 		8359A7F3E3D29A62321E4B2F /* PlayersSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayersSheet.swift; sourceTree = "<group>"; };
 		84F73E0476905A366085D850 /* SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheet.swift; sourceTree = "<group>"; };
 		90E1844419E5EF2D6E496BE4 /* GameEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameEngineTests.swift; sourceTree = "<group>"; };
+		9A7CD01A5EF213DD89BFBC43 /* RosterPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterPlayer.swift; sourceTree = "<group>"; };
 		9BA0BF4C64CBE8BC41F8D73C /* LeagueTableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueTableTests.swift; sourceTree = "<group>"; };
 		9F6202126A88115122DFF25A /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
 		A81202034A40F2E59872615A /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
@@ -94,6 +96,7 @@
 				C39D0E90E2B7AA577B768C94 /* GameStore.swift */,
 				5F749FBC3392E5D76F0FF0C0 /* LeagueTable.swift */,
 				9F6202126A88115122DFF25A /* Player.swift */,
+				9A7CD01A5EF213DD89BFBC43 /* RosterPlayer.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -293,6 +296,7 @@
 				A6454B9DE5EABEDA6C4EAA64 /* ManualEntrySheet.swift in Sources */,
 				BDFE1CB9BEE1E50B0CE5F747 /* Player.swift in Sources */,
 				FAA3D96FAD7094A77567AFFB /* PlayersSheet.swift in Sources */,
+				9BAFFC7FC00663CB59C14295 /* RosterPlayer.swift in Sources */,
 				8DC4AC4007179082AE9EB10B /* ScoreboardView.swift in Sources */,
 				4B29213ED9130FF5A8376733 /* SettingsSheet.swift in Sources */,
 				85AB4F54A6A05BF913868840 /* SetupView.swift in Sources */,

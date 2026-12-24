@@ -11,6 +11,15 @@ final class DartsScoreUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.buttons["startMatchButton"].waitForExistence(timeout: 5))
+        let field = app.textFields["setupNewPlayerField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 2))
+        field.tap()
+        field.typeText("Cara")
+        app.buttons["setupAddPlayerButton"].tap()
+        XCTAssertTrue(app.switches["selectPlayer-Cara"].waitForExistence(timeout: 2))
+        let playerTwo = app.switches["selectPlayer-Player 2"]
+        XCTAssertTrue(playerTwo.waitForExistence(timeout: 2))
+        playerTwo.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertTrue(app.switches["setupDoubleOutToggle"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.buttons["setupBestOfPicker"].waitForExistence(timeout: 2) || app.staticTexts["Best of 3"].waitForExistence(timeout: 1))
         app.buttons["startMatchButton"].tap()
@@ -20,9 +29,13 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertTrue(caption.waitForExistence(timeout: 2))
         XCTAssertTrue(caption.label.contains("Best of 3"), caption.label)
         XCTAssertTrue(caption.label.contains("Double to win"), caption.label)
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Player 1"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.descendants(matching: .any)["playerCard-Player 2"].waitForExistence(timeout: 1))
 
         app.buttons["leagueButton"].tap()
-        XCTAssertTrue(app.staticTexts["No completed matches yet."].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Finished matches will appear here."].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.descendants(matching: .any)["leagueRow-Cara"].waitForExistence(timeout: 2))
     }
 
     func testBoardTapScoresAndSubtractsAfterVisit() throws {
@@ -55,12 +68,9 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
 
         app.buttons["playersButton"].tap()
-        let remove = app.buttons["removePlayer-Cara"]
-        XCTAssertTrue(remove.waitForExistence(timeout: 2))
-        remove.tap()
-        XCTAssertFalse(app.staticTexts["Cara"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Cara"].waitForExistence(timeout: 2))
         app.buttons["playersDoneButton"].tap()
-        XCTAssertFalse(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
     }
 
     func testManualVisitAndAdjustment() throws {

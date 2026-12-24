@@ -43,6 +43,10 @@ final class LeagueTableTests: XCTestCase {
         XCTAssertEqual(bob?.matchesWon, 1)
         XCTAssertEqual(bob?.matchesWonByBestOf[5], 1)
         XCTAssertEqual(league.standings.first?.playerName, "Alice")
+
+        let withRoster = league.standings(including: ["Alice", "Bob", "Cara"])
+        XCTAssertEqual(withRoster.first { $0.playerName == "Cara" }?.matchesPlayed, 0)
+        XCTAssertEqual(withRoster.first { $0.playerName == "Alice" }?.gamesWon, 4)
     }
 
     func testRemovingAMatchUpdatesTheTable() {

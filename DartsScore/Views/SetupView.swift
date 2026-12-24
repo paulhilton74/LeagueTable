@@ -2,45 +2,57 @@ import SwiftUI
 
 struct SetupView: View {
     @EnvironmentObject private var store: GameStore
-    @State private var playerNames: [String] = ["Player 1", "Player 2"]
     @State private var newName = ""
     @State private var startingScore = 501
     @State private var doubleOut = true
     @State private var bestOf = 3
     @State private var showLeague = false
+    @State private var renameID: UUID?
+    @State private var renameText = ""
 
     private let bestOfOptions = [1, 3, 5, 7, 9, 11]
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Players") {
-                    ForEach(playerNames.indices, id: \.self) { index in
+                Section {
+                    ForEach(store.roster) { player in
                         HStack {
-                            TextField("Player name", text: $playerNames[index])
-                                .textInputAutocapitalization(.words)
-                            if playerNames.count > 1 {
-                                Button("Remove", role: .destructive) {
-                                    playerNames.remove(at: index)
-                                }
-                                .buttonStyle(.borderless)
-                                .accessibilityIdentifier("setupRemovePlayer-\(index)")
+                            Text(player.name)
+                            Spacer()
+                            Button("Rename") {
+                                renameID = player.id
+                                renameText = player.name
                             }
+                            .buttonStyle(.borderless)
+                            .font(.caption)
+                            Toggle("Playing", isOn: Binding(
+                                get: { store.selectedPlayerIDs.contains(player.id) },
+                                set: { store.setPlayerSelected(player.id, isSelected: $0) }
+                            ))
+                            .labelsHidden()
+                            .accessibilityIdentifier("selectPlayer-\(player.name)")
+                            .accessibilityLabel("Playing \(player.name)")
                         }
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("rosterRow-\(player.name)")
                     }
+
                     HStack {
                         TextField("Add player", text: $newName)
                             .textInputAutocapitalization(.words)
                             .accessibilityIdentifier("setupNewPlayerField")
                         Button("Add") {
-                            let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-                            guard !trimmed.isEmpty else { return }
-                            playerNames.append(trimmed)
+                            store.addRosterPlayer(name: newName)
                             newName = ""
                         }
                         .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("setupAddPlayerButton")
                     }
+                } header: {
+                    Text("Players")
+                } footer: {
+                    Text("Added players stay on the roster. Tick who is playing this match. Their league scores stay even when they sit out.")
                 }
 
                 Section("Match") {
@@ -65,13 +77,12 @@ struct SetupView: View {
                 Section {
                     Button("Start match") {
                         store.startMatch(
-                            playerNames: playerNames,
                             startingScore: startingScore,
                             doubleOut: doubleOut,
                             bestOf: bestOf
                         )
                     }
-                    .disabled(cleanedNames.isEmpty)
+                    .disabled(store.selectedPlayers.isEmpty)
                     .accessibilityIdentifier("startMatchButton")
                 } footer: {
                     Text(matchFooter)
@@ -88,23 +99,27 @@ struct SetupView: View {
                 LeagueTableView()
                     .environmentObject(store)
             }
-            .onAppear {
-                if !store.setupPlayers.isEmpty {
-                    playerNames = store.setupPlayers
+            .alert("Rename player", isPresented: Binding(
+                get: { renameID != nil },
+                set: { if !$0 { renameID = nil } }
+            )) {
+                TextField("Name", text: $renameText)
+                Button("Save") {
+                    if let renameID {
+                        store.renameRosterPlayer(id: renameID, to: renameText)
+                    }
+                    renameID = nil
                 }
+                Button("Cancel", role: .cancel) { renameID = nil }
             }
         }
-    }
-
-    private var cleanedNames: [String] {
-        playerNames
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
     }
 
     private var matchFooter: String {
         let games = bestOf == 1 ? "1 game" : "best of \(bestOf), first to \((bestOf / 2) + 1)"
         let finish = doubleOut ? "A double is needed to win." : "Any finish wins."
-        return "This match is \(games). \(finish)"
+        let playing = store.selectedPlayers.map(\.name).joined(separator: ", ")
+        let lineup = playing.isEmpty ? "Select at least one player." : "Playing: \(playing)."
+        return "\(lineup) This match is \(games). \(finish)"
     }
 }

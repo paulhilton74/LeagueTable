@@ -8,11 +8,11 @@ struct LeagueTableView: View {
         NavigationStack {
             List {
                 Section("Overall") {
-                    if store.league.standings.isEmpty {
-                        Text("No completed matches yet.")
+                    if store.leagueStandings.isEmpty {
+                        Text("No players yet.")
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(Array(store.league.standings.enumerated()), id: \.element.id) { index, row in
+                        ForEach(Array(store.leagueStandings.enumerated()), id: \.element.id) { index, row in
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
                                     Text("\(index + 1). \(row.playerName)")
