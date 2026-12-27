@@ -161,16 +161,19 @@ struct GameView: View {
                     .foregroundStyle(Theme.gold)
                     .accessibilityIdentifier("visitTotal")
             }
-            if let remaining = store.currentPlayer?.remaining {
+            if let player = store.currentPlayer {
                 HStack {
-                    Text("Remaining")
+                    Text(currentScoreLabel)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text("\(remaining)")
+                    Text(currentScoreValue(for: player))
                         .font(.title.weight(.heavy).monospacedDigit())
                         .foregroundStyle(Theme.cream)
                         .accessibilityIdentifier("currentRemaining")
                 }
+            }
+            if store.settings.kind == .cricket {
+                cricketMarks
             }
         }
         .padding(12)
@@ -248,10 +251,50 @@ struct GameView: View {
         }
     }
 
+    private var currentScoreLabel: String {
+        switch store.settings.kind {
+        case .x01: return "Remaining"
+        case .aroundTheClock: return "Aim"
+        case .cricket, .shanghai, .countUp: return "Score"
+        }
+    }
+
+    private func currentScoreValue(for player: Player) -> String {
+        switch store.settings.kind {
+        case .x01: return "\(player.remaining)"
+        case .aroundTheClock: return player.clockLabel
+        case .cricket, .shanghai, .countUp: return "\(player.points)"
+        }
+    }
+
+    private var cricketMarks: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(store.players) { player in
+                Text("\(player.name): \(cricketLine(for: player))")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(Theme.cream)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("cricketMarks")
+    }
+
+    private func cricketLine(for player: Player) -> String {
+        CricketBoard.numbers.map { number in
+            let label = number == 25 ? "B" : "\(number)"
+            return "\(label) \(min(player.cricketMarks(for: number), 3))/3"
+        }
+        .joined(separator: "  ")
+    }
+
     private var matchCaption: String {
         let format = store.settings.bestOf == 1 ? "1 game" : "Best of \(store.settings.bestOf)"
-        let finish = store.settings.doubleOut ? "Double to win" : "Straight out"
-        return "\(format) · First to \(store.gamesToWin) · \(finish) · \(store.matchScoreline)"
+        let game = store.settings.kind == .x01 ? "\(store.settings.startingScore)" : store.settings.kind.title
+        if store.settings.kind.usesCountdown {
+            let finish = store.settings.doubleOut ? "Double to win" : "Straight out"
+            return "\(game) · \(format) · First to \(store.gamesToWin) · \(finish)"
+        }
+        return "\(game) · \(format) · First to \(store.gamesToWin)"
     }
 
     private func winnerOverlay(winnerID: UUID, matchOver: Bool) -> some View {

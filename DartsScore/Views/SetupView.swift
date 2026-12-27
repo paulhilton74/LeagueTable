@@ -3,6 +3,7 @@ import SwiftUI
 struct SetupView: View {
     @EnvironmentObject private var store: GameStore
     @State private var newName = ""
+    @State private var gameKind: GameKind = .x01
     @State private var startingScore = 501
     @State private var doubleOut = true
     @State private var bestOf = 3
@@ -55,16 +56,46 @@ struct SetupView: View {
                     Text("Added players stay on the roster. Tick who is playing this match. Their league scores stay even when they sit out.")
                 }
 
-                Section("Match") {
-                    Picker("Start score", selection: $startingScore) {
-                        Text("301").tag(301)
-                        Text("501").tag(501)
-                        Text("701").tag(701)
+                Section("Game") {
+                    Picker("Game", selection: $gameKind) {
+                        ForEach(GameKind.allCases) { kind in
+                            Text(kind.title).tag(kind)
+                        }
                     }
-                    .accessibilityIdentifier("setupStartScorePicker")
+                    .accessibilityIdentifier("setupGamePicker")
+                }
 
-                    Toggle("Double to win", isOn: $doubleOut)
-                        .accessibilityIdentifier("setupDoubleOutToggle")
+                Section {
+                    Text(gameKind.summary)
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("gameSummary")
+                    ForEach(Array(gameKind.instructions.enumerated()), id: \.offset) { index, step in
+                        HStack(alignment: .top, spacing: 10) {
+                            Text("\(index + 1).")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(Theme.gold)
+                                .frame(width: 22, alignment: .leading)
+                            Text(step)
+                                .font(.subheadline)
+                        }
+                    }
+                } header: {
+                    Text("How to play \(gameKind.title)")
+                }
+                .accessibilityIdentifier("gameInstructions")
+
+                Section("Match") {
+                    if gameKind.usesCountdown {
+                        Picker("Start score", selection: $startingScore) {
+                            Text("301").tag(301)
+                            Text("501").tag(501)
+                            Text("701").tag(701)
+                        }
+                        .accessibilityIdentifier("setupStartScorePicker")
+
+                        Toggle("Double to win", isOn: $doubleOut)
+                            .accessibilityIdentifier("setupDoubleOutToggle")
+                    }
 
                     Picker("Best of", selection: $bestOf) {
                         ForEach(bestOfOptions, id: \.self) { value in
@@ -75,18 +106,37 @@ struct SetupView: View {
                 }
 
                 Section {
-                    Button("Start match") {
-                        store.startMatch(
-                            startingScore: startingScore,
-                            doubleOut: doubleOut,
-                            bestOf: bestOf
-                        )
-                    }
-                    .disabled(store.selectedPlayers.isEmpty)
-                    .accessibilityIdentifier("startMatchButton")
-                } footer: {
                     Text(matchFooter)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
+
+                Section {
+                    Color.clear
+                        .frame(height: 8)
+                        .listRowBackground(Color.clear)
+                }
+            }
+            .padding(.bottom, 4)
+            .safeAreaInset(edge: .bottom) {
+                Button("Start match") {
+                    store.startMatch(
+                        kind: gameKind,
+                        startingScore: startingScore,
+                        doubleOut: doubleOut,
+                        bestOf: bestOf
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.gold)
+                .foregroundStyle(.black)
+                .disabled(store.selectedPlayers.isEmpty)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+                .background(Theme.background)
+                .accessibilityIdentifier("startMatchButton")
             }
             .navigationTitle("New match")
             .toolbar {
@@ -117,9 +167,12 @@ struct SetupView: View {
 
     private var matchFooter: String {
         let games = bestOf == 1 ? "1 game" : "best of \(bestOf), first to \((bestOf / 2) + 1)"
-        let finish = doubleOut ? "A double is needed to win." : "Any finish wins."
         let playing = store.selectedPlayers.map(\.name).joined(separator: ", ")
         let lineup = playing.isEmpty ? "Select at least one player." : "Playing: \(playing)."
-        return "\(lineup) This match is \(games). \(finish)"
+        if gameKind.usesCountdown {
+            let finish = doubleOut ? "A double is needed to win." : "Any finish wins."
+            return "\(lineup) \(gameKind.title) from \(startingScore). This match is \(games). \(finish)"
+        }
+        return "\(lineup) \(gameKind.title). This match is \(games). Read the instructions above before you start."
     }
 }

@@ -24,13 +24,15 @@ struct ManualEntrySheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Picker("Entry", selection: $mode) {
-                    ForEach(Mode.allCases) { item in
-                        Text(item.rawValue).tag(item)
+                if store.settings.kind.usesCountdown {
+                    Picker("Entry", selection: $mode) {
+                        ForEach(Mode.allCases) { item in
+                            Text(item.rawValue).tag(item)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("manualModePicker")
                 }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("manualModePicker")
 
                 switch mode {
                 case .dart:
@@ -52,6 +54,9 @@ struct ManualEntrySheet: View {
             .onAppear {
                 selectedPlayerID = store.currentPlayer?.id
                 remainingText = ""
+                if !store.settings.kind.usesCountdown {
+                    mode = .dart
+                }
             }
         }
         .presentationDetents([.medium, .large])

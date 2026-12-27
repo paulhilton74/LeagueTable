@@ -16,7 +16,7 @@ struct PlayersSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(player.name)
                                     .font(.headline)
-                                Text("\(player.remaining) left · \(player.legsWon) games")
+                                Text("\(playerStatus(player)) · \(player.legsWon) games")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -92,5 +92,16 @@ struct PlayersSheet: View {
     private var benchPlayers: [RosterPlayer] {
         let playing = Set(store.players.map(\.name))
         return store.roster.filter { !playing.contains($0.name) }
+    }
+
+    private func playerStatus(_ player: Player) -> String {
+        switch store.settings.kind {
+        case .x01:
+            return "\(player.remaining) left"
+        case .aroundTheClock:
+            return "Aim \(player.clockLabel)"
+        case .cricket, .shanghai, .countUp:
+            return "Score \(player.points)"
+        }
     }
 }
