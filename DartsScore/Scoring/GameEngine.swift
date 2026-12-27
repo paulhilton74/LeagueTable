@@ -247,6 +247,25 @@ struct GameEngine: Equatable {
         }
     }
 
+    mutating func adjustPoints(for playerID: UUID, to value: Int) {
+        guard snapshot.settings.kind != .x01, snapshot.settings.kind != .aroundTheClock else { return }
+        guard let index = snapshot.players.firstIndex(where: { $0.id == playerID }) else { return }
+        pushHistory()
+        let clamped = max(0, value)
+        snapshot.players[index].points = clamped
+        snapshot.statusMessage = "\(snapshot.players[index].name) set to \(clamped)"
+    }
+
+    mutating func adjustClockTarget(for playerID: UUID, to value: Int) {
+        guard snapshot.settings.kind == .aroundTheClock else { return }
+        guard let index = snapshot.players.firstIndex(where: { $0.id == playerID }) else { return }
+        pushHistory()
+        let target = value >= 25 ? 25 : min(20, max(1, value))
+        snapshot.players[index].clockTarget = target
+        let label = target >= 25 ? "Bull" : "\(target)"
+        snapshot.statusMessage = "\(snapshot.players[index].name) aiming at \(label)"
+    }
+
     mutating func endVisitEarly() {
         guard snapshot.phase == .throwing, currentPlayer != nil else { return }
         guard !snapshot.visitDarts.isEmpty else {

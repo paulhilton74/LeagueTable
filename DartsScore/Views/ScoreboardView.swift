@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ScoreboardView: View {
     @EnvironmentObject private var store: GameStore
+    var onSelectPlayer: ((Player) -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 8) {
@@ -32,6 +33,19 @@ struct ScoreboardView: View {
     private var compact: Bool { store.players.count > 2 }
 
     private func playerCard(_ player: Player, isCurrent: Bool) -> some View {
+        Button {
+            onSelectPlayer?(player)
+        } label: {
+            playerCardContent(player, isCurrent: isCurrent)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("playerCard-\(player.name)")
+        .accessibilityLabel("\(player.name), \(primaryScore(for: player)), Games Won \(player.legsWon), \(bestScoreText(for: player.name))")
+        .accessibilityHint("Amend this player's score")
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
+    private func playerCardContent(_ player: Player, isCurrent: Bool) -> some View {
         VStack(alignment: .leading, spacing: compact ? 2 : 4) {
             Text(player.name)
                 .font(.caption.weight(.semibold))
@@ -64,9 +78,6 @@ struct ScoreboardView: View {
                 .stroke(isCurrent ? Theme.win : Color.white.opacity(0.08), lineWidth: isCurrent ? 3 : 1)
         )
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("playerCard-\(player.name)")
-        .accessibilityLabel("\(player.name), \(primaryScore(for: player)), Games Won \(player.legsWon), \(bestScoreText(for: player.name))")
-        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
     private func primaryScore(for player: Player) -> String {

@@ -145,6 +145,59 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["New record!"].waitForExistence(timeout: 1))
     }
 
+    func testHomeMenuCanUntickAndRemoveAPlayer() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting-setup"]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["Home"].waitForExistence(timeout: 5))
+        let field = app.textFields["setupNewPlayerField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 2))
+        field.tap()
+        field.typeText("Cara")
+        app.buttons["setupAddPlayerButton"].tap()
+        XCTAssertTrue(app.switches["selectPlayer-Cara"].waitForExistence(timeout: 2))
+
+        app.switches["selectPlayer-Cara"].tap()
+        XCTAssertTrue(app.staticTexts["Sitting out"].waitForExistence(timeout: 2))
+
+        app.buttons["removePlayer-Cara"].tap()
+        XCTAssertFalse(app.switches["selectPlayer-Cara"].waitForExistence(timeout: 1))
+    }
+
+    func testTapPlayerAmendsScoreAndResetRestartsMatch() throws {
+        let app = launchFreshApp()
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        tapBoard(app, normalizedX: 0, normalizedY: 0)
+        XCTAssertTrue(app.staticTexts["Bull"].waitForExistence(timeout: 2) || app.staticTexts["50"].waitForExistence(timeout: 1))
+
+        app.buttons["playerCard-Player 1"].tap()
+        let scoreField = app.textFields["amendScoreField"]
+        XCTAssertTrue(scoreField.waitForExistence(timeout: 3))
+        scoreField.tap()
+        scoreField.clearAndType("170")
+        app.buttons["saveAmendButton"].tap()
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "170")
+
+        app.buttons["resetMatchButton"].tap()
+        XCTAssertTrue(app.buttons["Reset match"].waitForExistence(timeout: 2))
+        app.buttons["Reset match"].tap()
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "501")
+
+        app.buttons["endTurnButton"].tap()
+        XCTAssertTrue(app.staticTexts["Player 2 to throw"].waitForExistence(timeout: 2))
+    }
+
+    func testHomeButtonReturnsToMenuAndContinueResumes() throws {
+        let app = launchFreshApp()
+        XCTAssertTrue(app.buttons["homeButton"].waitForExistence(timeout: 5))
+        app.buttons["homeButton"].tap()
+        XCTAssertTrue(app.staticTexts["Home"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["continueMatchButton"].waitForExistence(timeout: 2))
+        app.buttons["continueMatchButton"].tap()
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 3))
+    }
+
     func testManualVisitAndAdjustment() throws {
         let app = launchFreshApp()
         app.buttons["manualButton"].tap()

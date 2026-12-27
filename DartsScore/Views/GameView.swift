@@ -11,6 +11,8 @@ struct GameView: View {
     @State private var showLeague = false
     @State private var showCheckoutConfirm = false
     @State private var pendingManualTotal: Int?
+    @State private var amendPlayer: Player?
+    @State private var confirmReset = false
 
     var body: some View {
         NavigationStack {
@@ -65,6 +67,18 @@ struct GameView: View {
                 LeagueTableView()
                     .environmentObject(store)
             }
+            .sheet(item: $amendPlayer) { player in
+                AmendPlayerSheet(playerID: player.id)
+                    .environmentObject(store)
+            }
+            .alert("Reset this match?", isPresented: $confirmReset) {
+                Button("Reset match", role: .destructive) {
+                    store.resetCurrentMatch()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Scores go back to the start. The same players and game stay selected.")
+            }
             .alert("Finished on a double?", isPresented: $showCheckoutConfirm) {
                 Button("Yes, checkout") {
                     if let pendingManualTotal {
@@ -85,7 +99,7 @@ struct GameView: View {
 
     private var portraitLayout: some View {
         VStack(spacing: store.players.count > 2 ? 8 : 12) {
-            ScoreboardView()
+            ScoreboardView(onSelectPlayer: { amendPlayer = $0 })
             statusBanner
             DartboardView(
                 lastHit: store.visitDarts.last,
@@ -108,7 +122,7 @@ struct GameView: View {
                 onHit: { store.recordDart($0) }
             )
             VStack(spacing: 12) {
-                ScoreboardView()
+                ScoreboardView(onSelectPlayer: { amendPlayer = $0 })
                 statusBanner
                 visitPanel
                 actionRow
@@ -228,6 +242,12 @@ struct GameView: View {
                 .disabled(store.phase != .throwing)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("cameraButton")
+            HStack(spacing: 8) {
+                Button("Home") { store.returnToHome() }
+                    .accessibilityIdentifier("homeButton")
+                Button("Reset") { confirmReset = true }
+                    .accessibilityIdentifier("resetMatchButton")
+            }
         }
         .buttonStyle(.bordered)
         .tint(Theme.cream)
