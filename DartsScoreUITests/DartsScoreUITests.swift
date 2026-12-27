@@ -94,6 +94,24 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["currentRemaining"].label, "451")
     }
 
+    func testZoomedBoardTapScoresTripleTwenty() throws {
+        let app = launchFreshApp()
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["zoomInButton"].waitForExistence(timeout: 2))
+        app.buttons["zoomInButton"].tap()
+        XCTAssertTrue(app.staticTexts["zoomLevel"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["zoomLevel"].label.hasPrefix("1.8×"), app.staticTexts["zoomLevel"].label)
+
+        tapBoard(app, normalizedX: 0, normalizedY: -0.605, scale: 1.75)
+        XCTAssertTrue(app.staticTexts["T20"].waitForExistence(timeout: 2))
+        XCTAssertEqual(app.staticTexts["visitTotal"].label, "60")
+
+        app.buttons["zoomResetButton"].tap()
+        XCTAssertTrue(app.staticTexts["zoomHint"].waitForExistence(timeout: 2))
+        tapBoard(app, normalizedX: 0, normalizedY: 0)
+        XCTAssertTrue(app.staticTexts["Bull"].waitForExistence(timeout: 2) || app.staticTexts["50"].waitForExistence(timeout: 1))
+    }
+
     func testAddAndRemovePlayer() throws {
         let app = launchFreshApp()
         app.buttons["playersButton"].tap()
@@ -177,14 +195,14 @@ final class DartsScoreUITests: XCTestCase {
         return app
     }
 
-    private func tapBoard(_ app: XCUIApplication, normalizedX: Double, normalizedY: Double) {
+    private func tapBoard(_ app: XCUIApplication, normalizedX: Double, normalizedY: Double, scale: CGFloat = 1) {
         let board = app.otherElements["dartboard"]
         let frame = board.frame
         let scoringRadius = min(frame.width, frame.height) * 0.40
         let center = CGPoint(x: frame.midX, y: frame.midY)
         let point = CGPoint(
-            x: center.x + CGFloat(normalizedX) * scoringRadius,
-            y: center.y + CGFloat(normalizedY) * scoringRadius
+            x: center.x + CGFloat(normalizedX) * scoringRadius * scale,
+            y: center.y + CGFloat(normalizedY) * scoringRadius * scale
         )
         app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: point.x, dy: point.y))
