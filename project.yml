@@ -10,6 +10,8 @@ settings:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     TARGETED_DEVICE_FAMILY: "1,2"
+    DEVELOPMENT_TEAM: 65MR6LM4NC
+    CODE_SIGN_STYLE: Automatic
 targets:
   DartsScore:
     type: application
@@ -19,6 +21,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.leaguetable.DartsScore
+        CODE_SIGN_IDENTITY: Apple Development
         PRODUCT_NAME: DartsScore
         INFOPLIST_KEY_CFBundleDisplayName: Darts
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.sports

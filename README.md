@@ -34,7 +34,7 @@ xcodebuild -scheme DartsScore -destination 'platform=iOS Simulator,name=iPhone 1
 
 ## TestFlight with Xcode Cloud
 
-The project has a shared `DartsScore` scheme, which Xcode Cloud needs to build the app. Set the development team and bundle identifier to match the app in App Store Connect, then create an Xcode Cloud workflow from Xcode with **Integrate > Create Workflow**. Choose an Archive action for iOS and add a TestFlight internal testing post-action.
+The project has a shared `DartsScore` scheme, which Xcode Cloud needs to build the app, and is set up for automatic signing with bundle identifier `com.leaguetable.DartsScore`. Create an Xcode Cloud workflow from Xcode with **Integrate > Create Workflow**. Choose an Archive action for iOS and add a TestFlight internal testing post-action.
 
 ## Scoring
 
