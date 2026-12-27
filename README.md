@@ -32,6 +32,10 @@ xcodegen generate
 xcodebuild -scheme DartsScore -destination 'platform=iOS Simulator,name=iPhone 17' -configuration Debug build
 ```
 
+## TestFlight with Xcode Cloud
+
+The project has a shared `DartsScore` scheme, which Xcode Cloud needs to build the app, and is set up for automatic signing with bundle identifier `com.leaguetable.DartsScore`. Create an Xcode Cloud workflow from Xcode with **Integrate > Create Workflow**. Choose an Archive action for iOS and add a TestFlight internal testing post-action.
+
 ## Scoring
 
 The board uses standard segment order, clockwise from the top: 20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5.
