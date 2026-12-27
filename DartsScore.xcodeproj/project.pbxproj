@@ -1,0 +1,622 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		073991BDDBACC34FE727B2AE /* DartsScoreUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4E636C6A917C9EA38A79FA /* DartsScoreUITests.swift */; };
+		0DE15B2EBD1EC40BD89114C5 /* HighScoreBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FA8A15F8834B919E25A7C6 /* HighScoreBook.swift */; };
+		1C933A972DFB90C783F6E667 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C97990961C0C7B8A9E1F822 /* Theme.swift */; };
+		315D0F10E7DE016CAE9EF2C7 /* DartboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 309A094F62FBA14B6EE56E92 /* DartboardView.swift */; };
+		3B6E7E21B9539072748390F0 /* DartsScoreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2237315D16AFE890F3E23949 /* DartsScoreApp.swift */; };
+		430C5AC3EBA5293370CBE1A0 /* DartboardGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C47BCA104B6F3835FAE29D /* DartboardGeometry.swift */; };
+		4A01C52F7AA71A1B3698CE6B /* LeagueTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0A2EA3EF6E14AF6FA11B7D /* LeagueTableView.swift */; };
+		4B29213ED9130FF5A8376733 /* SettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F73E0476905A366085D850 /* SettingsSheet.swift */; };
+		58E701DCD67819044FBD9226 /* GameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C39D0E90E2B7AA577B768C94 /* GameStore.swift */; };
+		67936FEEDBD2C9CDEFD22F6E /* DartboardGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9599AC1337DEE26199321D1 /* DartboardGeometryTests.swift */; };
+		7A7D56920DE9B19A30D08D0A /* LeagueTableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA0BF4C64CBE8BC41F8D73C /* LeagueTableTests.swift */; };
+		85AB4F54A6A05BF913868840 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0280C0B5F3E50649C4A69209 /* SetupView.swift */; };
+		8DC4AC4007179082AE9EB10B /* ScoreboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C91C2DC096CA85F5F52A29 /* ScoreboardView.swift */; };
+		9A9F83054FA4D391BDEF6369 /* GameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348CCBD8CAD54BF2A3C4AB4F /* GameEngine.swift */; };
+		9BAFFC7FC00663CB59C14295 /* RosterPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7CD01A5EF213DD89BFBC43 /* RosterPlayer.swift */; };
+		9D6D514FAC6AACEF7E60415A /* GameEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E1844419E5EF2D6E496BE4 /* GameEngineTests.swift */; };
+		A60F27B8DE1FAE5EA23355DA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2700801BDD0671BF252A8373 /* Assets.xcassets */; };
+		A6454B9DE5EABEDA6C4EAA64 /* ManualEntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B30239F3542DA5DA5B09B4 /* ManualEntrySheet.swift */; };
+		BDFE1CB9BEE1E50B0CE5F747 /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F6202126A88115122DFF25A /* Player.swift */; };
+		C910E1F8F38CBCD934249340 /* DartHit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05B6043528FCC3C5E2EA8CDE /* DartHit.swift */; };
+		DC07570465A911D22ED92367 /* LeagueTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F749FBC3392E5D76F0FF0C0 /* LeagueTable.swift */; };
+		F1ADFCBBC6C928EF474D6A9D /* HighScoreBookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821F68DE7D1CE820E8BDCACD /* HighScoreBookTests.swift */; };
+		F982F249833BE131D871F520 /* CheckoutSuggester.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F7970DEA78A4E37744D2599 /* CheckoutSuggester.swift */; };
+		FAA3D96FAD7094A77567AFFB /* PlayersSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8359A7F3E3D29A62321E4B2F /* PlayersSheet.swift */; };
+		FDACEDB52AEAEC6D8B0EA291 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81202034A40F2E59872615A /* GameView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		36CB2C3573E6A32ACF10C722 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1BFC74944EB930E376D18D24 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 92C83889BB925B3B60744B63;
+			remoteInfo = DartsScore;
+		};
+		AD268602621DA925B1B83C30 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1BFC74944EB930E376D18D24 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 92C83889BB925B3B60744B63;
+			remoteInfo = DartsScore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0280C0B5F3E50649C4A69209 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		05B6043528FCC3C5E2EA8CDE /* DartHit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartHit.swift; sourceTree = "<group>"; };
+		06B30239F3542DA5DA5B09B4 /* ManualEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualEntrySheet.swift; sourceTree = "<group>"; };
+		0A4E636C6A917C9EA38A79FA /* DartsScoreUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartsScoreUITests.swift; sourceTree = "<group>"; };
+		0F7970DEA78A4E37744D2599 /* CheckoutSuggester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutSuggester.swift; sourceTree = "<group>"; };
+		1C0A2EA3EF6E14AF6FA11B7D /* LeagueTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueTableView.swift; sourceTree = "<group>"; };
+		2237315D16AFE890F3E23949 /* DartsScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartsScoreApp.swift; sourceTree = "<group>"; };
+		2700801BDD0671BF252A8373 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		309A094F62FBA14B6EE56E92 /* DartboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartboardView.swift; sourceTree = "<group>"; };
+		348CCBD8CAD54BF2A3C4AB4F /* GameEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameEngine.swift; sourceTree = "<group>"; };
+		5C97990961C0C7B8A9E1F822 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		5F749FBC3392E5D76F0FF0C0 /* LeagueTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueTable.swift; sourceTree = "<group>"; };
+		64797F388C64DD6BDBD6287B /* DartsScoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DartsScoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		821F68DE7D1CE820E8BDCACD /* HighScoreBookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighScoreBookTests.swift; sourceTree = "<group>"; };
+		8359A7F3E3D29A62321E4B2F /* PlayersSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayersSheet.swift; sourceTree = "<group>"; };
+		84F73E0476905A366085D850 /* SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheet.swift; sourceTree = "<group>"; };
+		90E1844419E5EF2D6E496BE4 /* GameEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameEngineTests.swift; sourceTree = "<group>"; };
+		9A7CD01A5EF213DD89BFBC43 /* RosterPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterPlayer.swift; sourceTree = "<group>"; };
+		9BA0BF4C64CBE8BC41F8D73C /* LeagueTableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueTableTests.swift; sourceTree = "<group>"; };
+		9F6202126A88115122DFF25A /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
+		A81202034A40F2E59872615A /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		C121233D87CB1C92CF41371B /* DartsScoreUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DartsScoreUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C39D0E90E2B7AA577B768C94 /* GameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStore.swift; sourceTree = "<group>"; };
+		D9599AC1337DEE26199321D1 /* DartboardGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartboardGeometryTests.swift; sourceTree = "<group>"; };
+		D9C91C2DC096CA85F5F52A29 /* ScoreboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreboardView.swift; sourceTree = "<group>"; };
+		DDEF7EC8E49BA81E08BDE376 /* DartsScore.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DartsScore.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0FA8A15F8834B919E25A7C6 /* HighScoreBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighScoreBook.swift; sourceTree = "<group>"; };
+		F7C47BCA104B6F3835FAE29D /* DartboardGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DartboardGeometry.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		233546042F3974F2072C213A = {
+			isa = PBXGroup;
+			children = (
+				B316CC67F694DFD016D77B15 /* DartsScore */,
+				AD626FC647994A63E664FD57 /* DartsScoreTests */,
+				B6BB8424A74DA9EB58644864 /* DartsScoreUITests */,
+				89DC92786741A3A9B9BFFC87 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5B003EFA9EE0BFFDFFD704C8 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				05B6043528FCC3C5E2EA8CDE /* DartHit.swift */,
+				C39D0E90E2B7AA577B768C94 /* GameStore.swift */,
+				F0FA8A15F8834B919E25A7C6 /* HighScoreBook.swift */,
+				5F749FBC3392E5D76F0FF0C0 /* LeagueTable.swift */,
+				9F6202126A88115122DFF25A /* Player.swift */,
+				9A7CD01A5EF213DD89BFBC43 /* RosterPlayer.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		89DC92786741A3A9B9BFFC87 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DDEF7EC8E49BA81E08BDE376 /* DartsScore.app */,
+				64797F388C64DD6BDBD6287B /* DartsScoreTests.xctest */,
+				C121233D87CB1C92CF41371B /* DartsScoreUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AD626FC647994A63E664FD57 /* DartsScoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				D9599AC1337DEE26199321D1 /* DartboardGeometryTests.swift */,
+				90E1844419E5EF2D6E496BE4 /* GameEngineTests.swift */,
+				821F68DE7D1CE820E8BDCACD /* HighScoreBookTests.swift */,
+				9BA0BF4C64CBE8BC41F8D73C /* LeagueTableTests.swift */,
+			);
+			path = DartsScoreTests;
+			sourceTree = "<group>";
+		};
+		B316CC67F694DFD016D77B15 /* DartsScore */ = {
+			isa = PBXGroup;
+			children = (
+				2700801BDD0671BF252A8373 /* Assets.xcassets */,
+				2237315D16AFE890F3E23949 /* DartsScoreApp.swift */,
+				5B003EFA9EE0BFFDFFD704C8 /* Models */,
+				D66765C7727CD22345DD0770 /* Scoring */,
+				C7D80203054C4C84E6D4A5FD /* Views */,
+			);
+			path = DartsScore;
+			sourceTree = "<group>";
+		};
+		B6BB8424A74DA9EB58644864 /* DartsScoreUITests */ = {
+			isa = PBXGroup;
+			children = (
+				0A4E636C6A917C9EA38A79FA /* DartsScoreUITests.swift */,
+			);
+			path = DartsScoreUITests;
+			sourceTree = "<group>";
+		};
+		C7D80203054C4C84E6D4A5FD /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				309A094F62FBA14B6EE56E92 /* DartboardView.swift */,
+				A81202034A40F2E59872615A /* GameView.swift */,
+				1C0A2EA3EF6E14AF6FA11B7D /* LeagueTableView.swift */,
+				06B30239F3542DA5DA5B09B4 /* ManualEntrySheet.swift */,
+				8359A7F3E3D29A62321E4B2F /* PlayersSheet.swift */,
+				D9C91C2DC096CA85F5F52A29 /* ScoreboardView.swift */,
+				84F73E0476905A366085D850 /* SettingsSheet.swift */,
+				0280C0B5F3E50649C4A69209 /* SetupView.swift */,
+				5C97990961C0C7B8A9E1F822 /* Theme.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D66765C7727CD22345DD0770 /* Scoring */ = {
+			isa = PBXGroup;
+			children = (
+				0F7970DEA78A4E37744D2599 /* CheckoutSuggester.swift */,
+				F7C47BCA104B6F3835FAE29D /* DartboardGeometry.swift */,
+				348CCBD8CAD54BF2A3C4AB4F /* GameEngine.swift */,
+			);
+			path = Scoring;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		058B6DB38FCA88BB93D21780 /* DartsScoreUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C6AC28F206BF2A740014E9E1 /* Build configuration list for PBXNativeTarget "DartsScoreUITests" */;
+			buildPhases = (
+				D49EFEF2686198CA990EA865 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				89595F5AC4AD493FED7E1A59 /* PBXTargetDependency */,
+			);
+			name = DartsScoreUITests;
+			packageProductDependencies = (
+			);
+			productName = DartsScoreUITests;
+			productReference = C121233D87CB1C92CF41371B /* DartsScoreUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		23D89884D6BE8E9F83E1A487 /* DartsScoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 89513DB5A80100DFB958DCF7 /* Build configuration list for PBXNativeTarget "DartsScoreTests" */;
+			buildPhases = (
+				DC60C5EC2F2EB50459447BAA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				41CEAEFC2EBB82488B1ABAED /* PBXTargetDependency */,
+			);
+			name = DartsScoreTests;
+			packageProductDependencies = (
+			);
+			productName = DartsScoreTests;
+			productReference = 64797F388C64DD6BDBD6287B /* DartsScoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		92C83889BB925B3B60744B63 /* DartsScore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7B4A0D5B6D6172461A626D26 /* Build configuration list for PBXNativeTarget "DartsScore" */;
+			buildPhases = (
+				D4C093E5B4AB1A029B54D2F7 /* Sources */,
+				185BCFBD1DBEA140469EC21D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DartsScore;
+			packageProductDependencies = (
+			);
+			productName = DartsScore;
+			productReference = DDEF7EC8E49BA81E08BDE376 /* DartsScore.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1BFC74944EB930E376D18D24 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					058B6DB38FCA88BB93D21780 = {
+						TestTargetID = 92C83889BB925B3B60744B63;
+					};
+				};
+			};
+			buildConfigurationList = DBF003D39AD74707A58A2C83 /* Build configuration list for PBXProject "DartsScore" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 233546042F3974F2072C213A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 89DC92786741A3A9B9BFFC87 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				92C83889BB925B3B60744B63 /* DartsScore */,
+				23D89884D6BE8E9F83E1A487 /* DartsScoreTests */,
+				058B6DB38FCA88BB93D21780 /* DartsScoreUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		185BCFBD1DBEA140469EC21D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A60F27B8DE1FAE5EA23355DA /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D49EFEF2686198CA990EA865 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				073991BDDBACC34FE727B2AE /* DartsScoreUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4C093E5B4AB1A029B54D2F7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F982F249833BE131D871F520 /* CheckoutSuggester.swift in Sources */,
+				C910E1F8F38CBCD934249340 /* DartHit.swift in Sources */,
+				430C5AC3EBA5293370CBE1A0 /* DartboardGeometry.swift in Sources */,
+				315D0F10E7DE016CAE9EF2C7 /* DartboardView.swift in Sources */,
+				3B6E7E21B9539072748390F0 /* DartsScoreApp.swift in Sources */,
+				9A9F83054FA4D391BDEF6369 /* GameEngine.swift in Sources */,
+				58E701DCD67819044FBD9226 /* GameStore.swift in Sources */,
+				FDACEDB52AEAEC6D8B0EA291 /* GameView.swift in Sources */,
+				0DE15B2EBD1EC40BD89114C5 /* HighScoreBook.swift in Sources */,
+				DC07570465A911D22ED92367 /* LeagueTable.swift in Sources */,
+				4A01C52F7AA71A1B3698CE6B /* LeagueTableView.swift in Sources */,
+				A6454B9DE5EABEDA6C4EAA64 /* ManualEntrySheet.swift in Sources */,
+				BDFE1CB9BEE1E50B0CE5F747 /* Player.swift in Sources */,
+				FAA3D96FAD7094A77567AFFB /* PlayersSheet.swift in Sources */,
+				9BAFFC7FC00663CB59C14295 /* RosterPlayer.swift in Sources */,
+				8DC4AC4007179082AE9EB10B /* ScoreboardView.swift in Sources */,
+				4B29213ED9130FF5A8376733 /* SettingsSheet.swift in Sources */,
+				85AB4F54A6A05BF913868840 /* SetupView.swift in Sources */,
+				1C933A972DFB90C783F6E667 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC60C5EC2F2EB50459447BAA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67936FEEDBD2C9CDEFD22F6E /* DartboardGeometryTests.swift in Sources */,
+				9D6D514FAC6AACEF7E60415A /* GameEngineTests.swift in Sources */,
+				F1ADFCBBC6C928EF474D6A9D /* HighScoreBookTests.swift in Sources */,
+				7A7D56920DE9B19A30D08D0A /* LeagueTableTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		41CEAEFC2EBB82488B1ABAED /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 92C83889BB925B3B60744B63 /* DartsScore */;
+			targetProxy = 36CB2C3573E6A32ACF10C722 /* PBXContainerItemProxy */;
+		};
+		89595F5AC4AD493FED7E1A59 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 92C83889BB925B3B60744B63 /* DartsScore */;
+			targetProxy = AD268602621DA925B1B83C30 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		537E77ED9B34FBA92D9C87D7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leaguetable.DartsScoreUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DartsScore;
+			};
+			name = Release;
+		};
+		8B8AA8E2FE85631294FFFE15 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leaguetable.DartsScoreTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DartsScore.app/DartsScore";
+			};
+			name = Debug;
+		};
+		B6FB09A2E577AB36A2B7B394 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Darts;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leaguetable.DartsScore;
+				PRODUCT_NAME = DartsScore;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BBCC1AE9CB6670079C83E6A6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leaguetable.DartsScoreTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DartsScore.app/DartsScore";
+			};
+			name = Release;
+		};
+		C89DDB8A7CF02FC1D8ADACDF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Darts;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leaguetable.DartsScore;
+				PRODUCT_NAME = DartsScore;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DA81F5F5378F3311421B8A2E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E1288317546ABD39C7CB8791 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F8674E473DA59FE10ACEF2B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leaguetable.DartsScoreUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DartsScore;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7B4A0D5B6D6172461A626D26 /* Build configuration list for PBXNativeTarget "DartsScore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C89DDB8A7CF02FC1D8ADACDF /* Debug */,
+				B6FB09A2E577AB36A2B7B394 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		89513DB5A80100DFB958DCF7 /* Build configuration list for PBXNativeTarget "DartsScoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8B8AA8E2FE85631294FFFE15 /* Debug */,
+				BBCC1AE9CB6670079C83E6A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C6AC28F206BF2A740014E9E1 /* Build configuration list for PBXNativeTarget "DartsScoreUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F8674E473DA59FE10ACEF2B9 /* Debug */,
+				537E77ED9B34FBA92D9C87D7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DBF003D39AD74707A58A2C83 /* Build configuration list for PBXProject "DartsScore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA81F5F5378F3311421B8A2E /* Debug */,
+				E1288317546ABD39C7CB8791 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1BFC74944EB930E376D18D24 /* Project object */;
+}

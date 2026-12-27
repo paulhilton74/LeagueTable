@@ -1,0 +1,159 @@
+import XCTest
+
+final class DartsScoreUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testSetupChoosesDoubleOutAndBestOfThenLeagueStartsEmpty() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting-setup"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["startMatchButton"].waitForExistence(timeout: 5))
+        let field = app.textFields["setupNewPlayerField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 2))
+        field.tap()
+        field.typeText("Cara")
+        app.buttons["setupAddPlayerButton"].tap()
+        XCTAssertTrue(app.switches["selectPlayer-Cara"].waitForExistence(timeout: 2))
+        let playerTwo = app.switches["selectPlayer-Player 2"]
+        XCTAssertTrue(playerTwo.waitForExistence(timeout: 2))
+        playerTwo.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(app.switches["setupDoubleOutToggle"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["setupBestOfPicker"].waitForExistence(timeout: 2) || app.staticTexts["Best of 3"].waitForExistence(timeout: 1))
+        app.buttons["startMatchButton"].tap()
+
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        let caption = app.staticTexts["matchCaption"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 2))
+        XCTAssertTrue(caption.label.contains("Best of 3"), caption.label)
+        XCTAssertTrue(caption.label.contains("Double to win"), caption.label)
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Player 1"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.descendants(matching: .any)["playerCard-Player 2"].waitForExistence(timeout: 1))
+
+        app.buttons["leagueButton"].tap()
+        XCTAssertTrue(app.staticTexts["Finished matches will appear here."].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.descendants(matching: .any)["leagueRow-Cara"].waitForExistence(timeout: 2))
+    }
+
+    func testBoardTapScoresAndSubtractsAfterVisit() throws {
+        let app = launchFreshApp()
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "501")
+
+        tapBoard(app, normalizedX: 0, normalizedY: 0)
+        XCTAssertTrue(app.staticTexts["Bull"].waitForExistence(timeout: 2) || app.staticTexts["50"].waitForExistence(timeout: 1))
+
+        app.buttons["missButton"].tap()
+        app.buttons["missButton"].tap()
+
+        XCTAssertTrue(app.buttons["nextPlayerButton"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["visitTotal"].label, "50")
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "451")
+    }
+
+    func testAddAndRemovePlayer() throws {
+        let app = launchFreshApp()
+        app.buttons["playersButton"].tap()
+        let field = app.textFields["newPlayerField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.tap()
+        field.typeText("Cara")
+        app.buttons["addPlayerButton"].tap()
+        XCTAssertTrue(app.staticTexts["Cara"].waitForExistence(timeout: 2))
+
+        app.buttons["playersDoneButton"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
+
+        app.buttons["playersButton"].tap()
+        XCTAssertTrue(app.staticTexts["Cara"].waitForExistence(timeout: 2))
+        app.buttons["playersDoneButton"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Cara"].waitForExistence(timeout: 2))
+    }
+
+    func testBreakingAThreeDartRecordShowsAPopup() throws {
+        let app = launchFreshApp()
+        enterManualVisit(app, total: "60")
+        XCTAssertTrue(app.buttons["nextPlayerButton"].waitForExistence(timeout: 3))
+        app.buttons["nextPlayerButton"].tap()
+
+        enterManualVisit(app, total: "45")
+        XCTAssertTrue(app.buttons["nextPlayerButton"].waitForExistence(timeout: 3))
+        app.buttons["nextPlayerButton"].tap()
+
+        enterManualVisit(app, total: "100")
+        XCTAssertTrue(app.staticTexts["New record!"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["100"].waitForExistence(timeout: 2))
+        app.buttons["Great"].tap()
+        XCTAssertFalse(app.staticTexts["New record!"].waitForExistence(timeout: 1))
+    }
+
+    func testManualVisitAndAdjustment() throws {
+        let app = launchFreshApp()
+        app.buttons["manualButton"].tap()
+        app.buttons["Visit"].tap()
+        let visitField = app.textFields["visitTotalField"]
+        XCTAssertTrue(visitField.waitForExistence(timeout: 3))
+        visitField.tap()
+        visitField.typeText("60")
+        app.buttons["applyVisitButton"].tap()
+
+        XCTAssertTrue(app.buttons["nextPlayerButton"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "441")
+
+        app.buttons["undoButton"].tap()
+        app.buttons["manualButton"].tap()
+        app.buttons["Adjust"].tap()
+        let remainingField = app.textFields["adjustRemainingField"]
+        XCTAssertTrue(remainingField.waitForExistence(timeout: 3))
+        remainingField.tap()
+        remainingField.typeText("170")
+        app.buttons["setRemainingButton"].tap()
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "170")
+    }
+
+    private func enterManualVisit(_ app: XCUIApplication, total: String) {
+        app.buttons["manualButton"].tap()
+        app.buttons["Visit"].tap()
+        let visitField = app.textFields["visitTotalField"]
+        XCTAssertTrue(visitField.waitForExistence(timeout: 3))
+        visitField.tap()
+        visitField.typeText(total)
+        app.buttons["applyVisitButton"].tap()
+    }
+
+    private func launchFreshApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting"]
+        app.launch()
+        return app
+    }
+
+    private func tapBoard(_ app: XCUIApplication, normalizedX: Double, normalizedY: Double) {
+        let board = app.otherElements["dartboard"]
+        let frame = board.frame
+        let scoringRadius = min(frame.width, frame.height) * 0.40
+        let center = CGPoint(x: frame.midX, y: frame.midY)
+        let point = CGPoint(
+            x: center.x + CGFloat(normalizedX) * scoringRadius,
+            y: center.y + CGFloat(normalizedY) * scoringRadius
+        )
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: point.x, dy: point.y))
+            .tap()
+    }
+}
+
+private extension XCUIElement {
+    func clearAndType(_ text: String) {
+        guard let value = value as? String else {
+            typeText(text)
+            return
+        }
+        tap()
+        let delete = String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count)
+        typeText(delete + text)
+    }
+}
