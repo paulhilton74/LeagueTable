@@ -16,7 +16,7 @@ An iPhone and iPad app for keeping darts scores the way a match is actually play
 - League table of overall games won and matches won, including wins by best-of length.
 - Each player's highest 3-dart score is kept. When a player beats their record, the app shouts it out and shows a popup.
 - A saved player roster. Add players once, then tick who is playing each match. Sitting a player out keeps their league scores.
-- Manual dart entry, visit totals, and a remaining-score adjustment field.
+- Manual entry on a number keypad. Tap a number to score it, then tap Double or Triple to change that dart. Visit totals and a remaining-score adjustment field are there too.
 - Undo, early end of turn, and the next game after a checkout.
 
 ## Run

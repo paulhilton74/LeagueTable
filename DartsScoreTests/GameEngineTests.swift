@@ -163,6 +163,22 @@ final class GameEngineTests: XCTestCase {
         XCTAssertEqual(game.players.count, 1)
     }
 
+    func testOnlyTheDartJustScoredCanBeReplaced() {
+        var game = makeGame(startingScore: 40, doubleOut: true)
+        XCTAssertFalse(game.canReplaceLastDart)
+        _ = game.recordDart(.single(20))
+        XCTAssertTrue(game.canReplaceLastDart)
+
+        game.undo()
+        XCTAssertEqual(game.recordDart(.double(20)), .checkout)
+        XCTAssertTrue(game.canReplaceLastDart)
+
+        var other = makeGame()
+        _ = other.recordDart(.single(20))
+        other.endVisitEarly()
+        XCTAssertFalse(other.canReplaceLastDart)
+    }
+
     func testUndoRestoresPreviousDart() {
         var game = makeGame()
         _ = game.recordDart(.triple(20))
