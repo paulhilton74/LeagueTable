@@ -84,7 +84,7 @@ struct GameView: View {
     }
 
     private var portraitLayout: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: store.players.count > 2 ? 8 : 12) {
             ScoreboardView()
             statusBanner
             DartboardView(
