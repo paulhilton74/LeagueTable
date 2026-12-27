@@ -31,7 +31,7 @@ struct GameView: View {
                     if case .matchWon(let winnerID) = store.phase {
                         winnerOverlay(winnerID: winnerID, matchOver: true)
                     }
-                    if let recordBreak = store.recordBreak {
+                    if let recordBreak = store.recordBreak, !showManual {
                         recordBreakOverlay(recordBreak)
                     }
                 }

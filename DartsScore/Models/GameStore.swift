@@ -106,6 +106,24 @@ final class GameStore: ObservableObject {
         persist()
     }
 
+    var replaceableDart: DartHit? {
+        guard engine.canReplaceLastDart, let last = engine.visitDarts.last, !last.isMiss else { return nil }
+        return last
+    }
+
+    var shanghaiTarget: Int { engine.shanghaiTarget }
+
+    func changeLastDart(to multiplier: DartMultiplier) {
+        guard let last = replaceableDart, last.multiplier != multiplier else { return }
+        guard !(last.segment == 25 && multiplier == .triple) else { return }
+        engine.undo()
+        if let previous = highScoreUndoStack.popLast() {
+            highScores = previous
+        }
+        recordBreak = nil
+        recordDart(DartHit(segment: last.segment, multiplier: multiplier))
+    }
+
     func recordManualVisit(total: Int, finishedOnDouble: Bool) {
         let playerName = engine.currentPlayer?.name
         pushHighScoreUndo()

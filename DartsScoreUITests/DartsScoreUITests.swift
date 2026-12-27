@@ -198,6 +198,35 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 3))
     }
 
+    func testManualKeypadScoresSingleDoubleAndTriple() throws {
+        let app = launchFreshApp()
+        app.buttons["manualButton"].tap()
+        let twenty = app.buttons["manualKey-20"]
+        XCTAssertTrue(twenty.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["manualMultiplier-Triple"].isEnabled)
+
+        twenty.tap()
+        XCTAssertEqual(app.staticTexts["manualDartSlot1"].label, "20")
+        app.buttons["manualMultiplier-Triple"].tap()
+        XCTAssertEqual(app.staticTexts["manualDartSlot1"].label, "T20")
+
+        app.buttons["manualKey-16"].tap()
+        app.buttons["manualMultiplier-Double"].tap()
+        XCTAssertEqual(app.staticTexts["manualDartSlot2"].label, "D16")
+
+        app.buttons["manualKey-5"].tap()
+        XCTAssertEqual(app.staticTexts["manualVisitTotal"].label, "Visit 97")
+        XCTAssertEqual(app.staticTexts["manualScore"].label, "Remaining 404")
+        XCTAssertFalse(twenty.isEnabled)
+
+        app.buttons["manualMultiplier-Double"].tap()
+        XCTAssertEqual(app.staticTexts["manualDartSlot3"].label, "D5")
+        app.buttons["manualCloseButton"].tap()
+        XCTAssertTrue(app.buttons["nextPlayerButton"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["visitTotal"].label, "102")
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "399")
+    }
+
     func testManualVisitAndAdjustment() throws {
         let app = launchFreshApp()
         app.buttons["manualButton"].tap()

@@ -199,6 +199,14 @@ struct GameEngine: Equatable {
         return outcomeAfterApplyingVisit()
     }
 
+    /// True when the most recent change was scoring the last dart of this visit.
+    var canReplaceLastDart: Bool {
+        guard let previous = history.last, !snapshot.visitDarts.isEmpty else { return false }
+        return previous.phase == .throwing
+            && previous.currentPlayerIndex == snapshot.currentPlayerIndex
+            && previous.visitDarts.map(\.id) == snapshot.visitDarts.dropLast().map(\.id)
+    }
+
     mutating func recordManualVisit(total: Int, finishedOnDouble: Bool) -> DartOutcome {
         guard snapshot.settings.kind == .x01 else { return .ignored }
         guard snapshot.phase == .throwing, let player = currentPlayer else { return .ignored }
