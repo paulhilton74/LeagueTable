@@ -7,6 +7,7 @@ struct SetupView: View {
     @State private var startingScore = 501
     @State private var doubleOut = true
     @State private var bestOf = 3
+    @State private var practicePlayerName = ""
     @State private var showLeague = false
     @State private var showHeatmap = false
     @State private var renameID: UUID?
@@ -23,10 +24,16 @@ struct SetupView: View {
                     gamesMenu
                     instructionsMenu
                     matchMenu
+                    practiceMenu
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, store.canContinueMatch ? 140 : 100)
+            }
+            .onAppear {
+                if practicePlayerName.isEmpty || !store.roster.contains(where: { $0.name == practicePlayerName }) {
+                    practicePlayerName = store.roster.first?.name ?? ""
+                }
             }
             .background(Theme.background.ignoresSafeArea())
             .contentMargins(.bottom, store.canContinueMatch ? 140 : 88, for: .scrollContent)
@@ -36,7 +43,7 @@ struct SetupView: View {
                         Button {
                             store.continueMatch()
                         } label: {
-                            Text("Continue match")
+                            Text(store.isPractice ? "Continue practice" : "Continue match")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
@@ -231,6 +238,41 @@ struct SetupView: View {
                 }
             }
             .accessibilityIdentifier("gameInstructions")
+        }
+    }
+
+    private var practiceMenu: some View {
+        menuCard(title: "Practice") {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Throw on your own. Practice uses the game selected above and does not change the league table. Your darts still count on the heatmap.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
+                Picker("Practising", selection: $practicePlayerName) {
+                    ForEach(store.roster) { player in
+                        Text(player.name).tag(player.name)
+                    }
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("practicePlayerPicker")
+
+                Button {
+                    store.startPractice(
+                        playerName: practicePlayerName,
+                        kind: gameKind,
+                        startingScore: startingScore,
+                        doubleOut: doubleOut
+                    )
+                } label: {
+                    Text("Start practice")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.win)
+                .foregroundStyle(.black)
+                .disabled(practicePlayerName.isEmpty)
+                .accessibilityIdentifier("startPracticeButton")
+            }
         }
     }
 

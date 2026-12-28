@@ -8,13 +8,18 @@ struct SettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Current match") {
+                Section(store.isPractice ? "Current practice" : "Current match") {
+                    if store.isPractice {
+                        Text("Practice on your own")
+                    }
                     Text(store.settings.kind.title)
                     if store.settings.kind.usesCountdown {
                         Text("Start score \(store.settings.startingScore)")
                         Text(store.settings.doubleOut ? "Double to win" : "Straight out")
                     }
-                    Text(store.settings.bestOf == 1 ? "1 game" : "Best of \(store.settings.bestOf)")
+                    if !store.isPractice {
+                        Text(store.settings.bestOf == 1 ? "1 game" : "Best of \(store.settings.bestOf)")
+                    }
                 }
                 Section("How to play") {
                     ForEach(Array(store.settings.kind.instructions.enumerated()), id: \.offset) { index, step in

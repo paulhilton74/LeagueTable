@@ -19,12 +19,15 @@ struct GameSettings: Equatable, Codable {
     var startingScore: Int
     var doubleOut: Bool
     var bestOf: Int
+    /// Solo practice. A finished practice game is not written to the league table.
+    var practice: Bool
 
     private enum CodingKeys: String, CodingKey {
         case kind
         case startingScore
         case doubleOut
         case bestOf
+        case practice
     }
 
     static let standard = GameSettings(startingScore: 501, doubleOut: true, bestOf: 1)
@@ -33,11 +36,12 @@ struct GameSettings: Equatable, Codable {
         max(1, (max(bestOf, 1) / 2) + 1)
     }
 
-    init(kind: GameKind = .x01, startingScore: Int, doubleOut: Bool, bestOf: Int = 1) {
+    init(kind: GameKind = .x01, startingScore: Int, doubleOut: Bool, bestOf: Int = 1, practice: Bool = false) {
         self.kind = kind
         self.startingScore = startingScore
         self.doubleOut = doubleOut
         self.bestOf = max(1, bestOf)
+        self.practice = practice
     }
 
     init(from decoder: Decoder) throws {
@@ -46,6 +50,7 @@ struct GameSettings: Equatable, Codable {
         startingScore = try container.decode(Int.self, forKey: .startingScore)
         doubleOut = try container.decode(Bool.self, forKey: .doubleOut)
         bestOf = try container.decodeIfPresent(Int.self, forKey: .bestOf) ?? 1
+        practice = try container.decodeIfPresent(Bool.self, forKey: .practice) ?? false
     }
 }
 

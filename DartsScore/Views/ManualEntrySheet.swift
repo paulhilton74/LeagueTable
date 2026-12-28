@@ -221,7 +221,7 @@ struct ManualEntrySheet: View {
             Button {
                 store.confirmNextPlayer()
             } label: {
-                Text("Next player")
+                Text(store.continuesWithSamePlayer ? "Next visit" : "Next player")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

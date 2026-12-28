@@ -247,6 +247,61 @@ final class DartsScoreUITests: XCTestCase {
         app.buttons["heatmapDoneButton"].tap()
     }
 
+    func testPracticeIsSoloAndStaysOffTheLeagueTable() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting-setup"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["startMatchButton"].waitForExistence(timeout: 5))
+        scrollUntilExists(app.buttons["startPracticeButton"], in: app)
+        XCTAssertTrue(app.buttons["startPracticeButton"].waitForExistence(timeout: 3))
+        app.buttons["startPracticeButton"].tap()
+
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        let caption = app.staticTexts["matchCaption"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 2))
+        XCTAssertTrue(caption.label.contains("Practice"), caption.label)
+        XCTAssertTrue(app.descendants(matching: .any)["playerCard-Player 1"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.descendants(matching: .any)["playerCard-Player 2"].waitForExistence(timeout: 1))
+
+        app.buttons["manualButton"].tap()
+        app.buttons["manualKey-20"].tap()
+        app.buttons["manualKey-20"].tap()
+        app.buttons["manualKey-20"].tap()
+        XCTAssertTrue(app.buttons["manualNextPlayerButton"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["manualNextPlayerButton"].label, "Next visit")
+        app.buttons["manualNextPlayerButton"].tap()
+        app.buttons["manualCloseButton"].tap()
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "441")
+        XCTAssertTrue(app.staticTexts["Player 1 to throw"].waitForExistence(timeout: 2))
+
+        app.descendants(matching: .any)["playerCard-Player 1"].tap()
+        let scoreField = app.textFields["amendScoreField"]
+        XCTAssertTrue(scoreField.waitForExistence(timeout: 3))
+        scoreField.tap()
+        scoreField.clearAndType("40")
+        app.buttons["saveAmendButton"].tap()
+        XCTAssertEqual(app.staticTexts["currentRemaining"].label, "40")
+
+        app.buttons["manualButton"].tap()
+        XCTAssertTrue(app.buttons["manualKey-20"].waitForExistence(timeout: 3))
+        app.buttons["manualKey-20"].tap()
+        app.buttons["manualMultiplier-Double"].tap()
+        if app.buttons["manualDoneButton"].waitForExistence(timeout: 2) {
+            app.buttons["manualDoneButton"].tap()
+        } else if app.buttons["manualCloseButton"].exists {
+            app.buttons["manualCloseButton"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["Practice finished"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["matchLeagueButton"].waitForExistence(timeout: 1))
+        XCTAssertTrue(app.buttons["practiceAgainButton"].waitForExistence(timeout: 2))
+
+        app.buttons["newMatchButton"].tap()
+        XCTAssertTrue(app.buttons["setupLeagueButton"].waitForExistence(timeout: 3))
+        app.buttons["setupLeagueButton"].tap()
+        XCTAssertTrue(app.staticTexts["Finished matches will appear here."].waitForExistence(timeout: 3))
+    }
+
     func testManualVisitAndAdjustment() throws {
         let app = launchFreshApp()
         app.buttons["manualButton"].tap()
