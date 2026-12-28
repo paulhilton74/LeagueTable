@@ -7,10 +7,12 @@ final class GameStore: ObservableObject {
     @Published private(set) var engine: GameEngine
     @Published private(set) var league = LeagueBook()
     @Published private(set) var highScores = HighScoreBook()
+    @Published private(set) var dartHistory = DartHistory()
     @Published var recordBreak: RecordBreak?
     @Published var isShowingSetup = true
     @Published private(set) var canContinueMatch = false
     private var highScoreUndoStack: [HighScoreBook] = []
+    private var dartHistoryUndoStack: [DartHistory] = []
     @Published private(set) var roster: [RosterPlayer] = [
         RosterPlayer(name: "Player 1"),
         RosterPlayer(name: "Player 2")
@@ -23,6 +25,7 @@ final class GameStore: ObservableObject {
     private let rosterStorageKey = "darts.roster.v1"
     private let selectedStorageKey = "darts.roster.selected.v1"
     private let highScoreStorageKey = "darts.highscores.v1"
+    private let dartHistoryStorageKey = "darts.darts.history.v1"
     private let recordedMatchKey = "darts.league.recordedMatch.v1"
     private var recordedMatchID: UUID? = nil
 
@@ -36,6 +39,7 @@ final class GameStore: ObservableObject {
             UserDefaults.standard.removeObject(forKey: rosterStorageKey)
             UserDefaults.standard.removeObject(forKey: selectedStorageKey)
             UserDefaults.standard.removeObject(forKey: highScoreStorageKey)
+            UserDefaults.standard.removeObject(forKey: dartHistoryStorageKey)
             UserDefaults.standard.removeObject(forKey: "darts.game.snapshot.v1")
         }
 
@@ -47,7 +51,10 @@ final class GameStore: ObservableObject {
            let savedScores = try? JSONDecoder().decode(HighScoreBook.self, from: data) {
             highScores = savedScores
         }
-
+        if let data = UserDefaults.standard.data(forKey: dartHistoryStorageKey),
+           let savedDarts = try? JSONDecoder().decode(DartHistory.self, from: data) {
+            dartHistory = savedDarts
+        }
         if resetForTesting || arguments.contains("--uitesting-setup") {
             engine = GameEngine(players: [
                 Player(name: "Player 1", remaining: 501),
@@ -99,7 +106,10 @@ final class GameStore: ObservableObject {
         let playerName = engine.currentPlayer?.name
         let dartsBefore = engine.visitDarts.count
         pushHighScoreUndo()
-        _ = engine.recordDart(hit)
+        let outcome = engine.recordDart(hit)
+        if outcome != .ignored, let playerName {
+            dartHistory.record(playerName: playerName, kind: engine.settings.kind, hit: hit)
+        }
         if dartsBefore == 2 {
             considerThreeDartVisit(playerName: playerName)
         }
@@ -119,6 +129,9 @@ final class GameStore: ObservableObject {
         engine.undo()
         if let previous = highScoreUndoStack.popLast() {
             highScores = previous
+        }
+        if let previousDarts = dartHistoryUndoStack.popLast() {
+            dartHistory = previousDarts
         }
         recordBreak = nil
         recordDart(DartHit(segment: last.segment, multiplier: multiplier))
@@ -181,8 +194,19 @@ final class GameStore: ObservableObject {
         if let previous = highScoreUndoStack.popLast() {
             highScores = previous
         }
+        if let previousDarts = dartHistoryUndoStack.popLast() {
+            dartHistory = previousDarts
+        }
         recordBreak = nil
         persist()
+    }
+
+    func heatmap(for playerName: String, kind: GameKind?) -> DartHeatmap {
+        DartHeatmap.make(from: dartHistory.darts, playerName: playerName, kind: kind)
+    }
+
+    var heatmapPlayerNames: [String] {
+        dartHistory.playerNames(including: roster.map(\.name))
     }
 
     func dismissRecordBreak() {
@@ -240,6 +264,7 @@ final class GameStore: ObservableObject {
         roster[index].name = uniqueRosterName(trimmed, excluding: id)
         renameLeagueHistory(from: oldName, to: roster[index].name)
         highScores.rename(from: oldName, to: roster[index].name)
+        dartHistory.rename(from: oldName, to: roster[index].name)
         if let matchIndex = engine.players.firstIndex(where: { $0.name == oldName }) {
             engine.renamePlayer(id: engine.players[matchIndex].id, to: roster[index].name)
         }
@@ -334,6 +359,9 @@ final class GameStore: ObservableObject {
         if let data = try? JSONEncoder().encode(highScores) {
             UserDefaults.standard.set(data, forKey: highScoreStorageKey)
         }
+        if let data = try? JSONEncoder().encode(dartHistory) {
+            UserDefaults.standard.set(data, forKey: dartHistoryStorageKey)
+        }
         persistRoster()
         if let recordedMatchID {
             UserDefaults.standard.set(recordedMatchID.uuidString, forKey: recordedMatchKey)
@@ -405,8 +433,10 @@ final class GameStore: ObservableObject {
 
     private func pushHighScoreUndo() {
         highScoreUndoStack.append(highScores)
+        dartHistoryUndoStack.append(dartHistory)
         if highScoreUndoStack.count > 200 {
             highScoreUndoStack.removeFirst(highScoreUndoStack.count - 200)
+            dartHistoryUndoStack.removeFirst(dartHistoryUndoStack.count - 200)
         }
     }
 
