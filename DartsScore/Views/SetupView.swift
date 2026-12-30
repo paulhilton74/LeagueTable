@@ -8,6 +8,7 @@ struct SetupView: View {
     @State private var doubleOut = true
     @State private var bestOf = 3
     @State private var showLeague = false
+    @State private var showHeatmap = false
     @State private var renameID: UUID?
     @State private var renameText = ""
 
@@ -69,10 +70,18 @@ struct SetupView: View {
             .navigationTitle("Darts")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Heatmap") { showHeatmap = true }
+                        .accessibilityIdentifier("setupHeatmapButton")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("League table") { showLeague = true }
                         .accessibilityIdentifier("setupLeagueButton")
                 }
+            }
+            .sheet(isPresented: $showHeatmap) {
+                HeatmapView()
+                    .environmentObject(store)
             }
             .sheet(isPresented: $showLeague) {
                 LeagueTableView()

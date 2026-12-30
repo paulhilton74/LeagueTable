@@ -227,6 +227,26 @@ final class DartsScoreUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["currentRemaining"].label, "399")
     }
 
+    func testHeatmapCountsDartsAndFollowsUndo() throws {
+        let app = launchFreshApp()
+        XCTAssertTrue(app.otherElements["dartboard"].waitForExistence(timeout: 5))
+        tapBoard(app, normalizedX: 0, normalizedY: 0)
+        tapBoard(app, normalizedX: 0, normalizedY: 0)
+        XCTAssertTrue(app.buttons["undoButton"].waitForExistence(timeout: 2))
+        app.buttons["undoButton"].tap()
+
+        app.buttons["heatmapButton"].tap()
+        XCTAssertTrue(app.staticTexts["heatmapLandedDarts"].waitForExistence(timeout: 3))
+        XCTAssertTrue(waitForLabel(app.staticTexts["heatmapLandedDarts"], "1"))
+        XCTAssertEqual(app.staticTexts["heatmapTotalDarts"].label, "1")
+
+        app.buttons["heatmapGame-Cricket"].tap()
+        XCTAssertTrue(waitForLabel(app.staticTexts["heatmapTotalDarts"], "0"))
+        app.buttons["heatmapGame-501"].tap()
+        XCTAssertTrue(waitForLabel(app.staticTexts["heatmapTotalDarts"], "1"))
+        app.buttons["heatmapDoneButton"].tap()
+    }
+
     func testManualVisitAndAdjustment() throws {
         let app = launchFreshApp()
         app.buttons["manualButton"].tap()
@@ -259,6 +279,11 @@ final class DartsScoreUITests: XCTestCase {
         visitField.tap()
         visitField.typeText(total)
         app.buttons["applyVisitButton"].tap()
+    }
+
+    private func waitForLabel(_ element: XCUIElement, _ label: String) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: 3) == .completed
     }
 
     private func scrollUntilExists(_ element: XCUIElement, in app: XCUIApplication) {

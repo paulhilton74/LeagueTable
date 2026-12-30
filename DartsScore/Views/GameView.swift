@@ -9,6 +9,7 @@ struct GameView: View {
     @State private var showCamera = false
     @State private var showSettings = false
     @State private var showLeague = false
+    @State private var showHeatmap = false
     @State private var showCheckoutConfirm = false
     @State private var pendingManualTotal: Int?
     @State private var amendPlayer: Player?
@@ -65,6 +66,10 @@ struct GameView: View {
             }
             .sheet(isPresented: $showLeague) {
                 LeagueTableView()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $showHeatmap) {
+                HeatmapView()
                     .environmentObject(store)
             }
             .sheet(item: $amendPlayer) { player in
@@ -247,6 +252,8 @@ struct GameView: View {
                     .accessibilityIdentifier("homeButton")
                 Button("Reset") { confirmReset = true }
                     .accessibilityIdentifier("resetMatchButton")
+                Button("Heatmap") { showHeatmap = true }
+                    .accessibilityIdentifier("heatmapButton")
             }
         }
         .buttonStyle(.bordered)
