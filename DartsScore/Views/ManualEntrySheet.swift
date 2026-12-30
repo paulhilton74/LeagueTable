@@ -8,6 +8,7 @@ struct ManualEntrySheet: View {
     var onNeedCheckoutConfirm: (Int) -> Void
 
     @State private var mode: Mode = .dart
+    @State private var multiplier: DartMultiplier = .single
     @State private var visitText = ""
     @State private var remainingText = ""
     @State private var selectedPlayerID: UUID?
@@ -54,12 +55,23 @@ struct ManualEntrySheet: View {
                         .accessibilityIdentifier("manualCloseButton")
                 }
             }
+            .onChange(of: store.phase) { _, phase in
+                switch phase {
+                case .legWon, .matchWon: dismiss()
+                case .throwing, .visitComplete: break
+                }
+            }
             .onAppear {
                 selectedPlayerID = store.currentPlayer?.id
                 remainingText = ""
                 if !store.settings.kind.usesCountdown {
                     mode = .dart
                 }
+            }
+        }
+        .overlay {
+            if let record = store.recordBreak {
+                RecordBreakOverlay(record: record)
             }
         }
         .presentationDetents([.large])
@@ -70,32 +82,36 @@ struct ManualEntrySheet: View {
     private var keypad: some View {
         ScrollView {
             VStack(spacing: 10) {
-                visitSummary
-                multiplierRow
+                playerScores
+                Text(store.statusMessage)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(store.lastVisitWasBust ? Theme.bust : Theme.gold)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .accessibilityIdentifier("manualStatus")
+                visitBar
+                bedRow
                 LazyVGrid(columns: columns, spacing: 8) {
                     ForEach(1...20, id: \.self) { number in
                         numberKey(number)
                     }
                 }
                 HStack(spacing: 8) {
-                    key("25", id: "manualKey-25", highlighted: isTarget(25)) {
-                        store.recordDart(.outerBull)
-                    }
-                    .disabled(!canThrow)
-                    key("Bull", id: "manualKey-bull", highlighted: isTarget(25)) {
-                        store.recordDart(.innerBull)
-                    }
-                    .disabled(!canThrow)
-                    key("Miss", id: "manualMissButton") {
-                        store.recordDart(.miss())
-                    }
-                    .disabled(!canThrow)
                     key("Undo", id: "manualUndoButton") {
+                        multiplier = .single
                         store.undo()
                     }
                     .disabled(!store.canUndo)
+                    key("Miss", id: "manualMissButton") { enter(.miss()) }
+                        .disabled(!canThrow)
+                    if store.settings.kind.usesCountdown {
+                        key("Bust", id: "manualBustButton", fill: Theme.bust) {
+                            multiplier = .single
+                            store.bustAndAdvance()
+                        }
+                        .disabled(!canThrow)
+                    }
                 }
-                footerAction
             }
             .padding(.horizontal, 16)
             .padding(.top, 6)
@@ -105,106 +121,145 @@ struct ManualEntrySheet: View {
         }
     }
 
-    private var visitSummary: some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text(store.currentPlayer?.name ?? "Player")
-                    .font(.headline)
-                    .foregroundStyle(Theme.cream)
-                    .lineLimit(1)
-                Spacer()
-                Text("Visit \(displayedVisitTotal)")
-                    .font(.headline.monospacedDigit())
-                    .foregroundStyle(Theme.gold)
-                    .accessibilityIdentifier("manualVisitTotal")
-                if let player = store.currentPlayer {
+    /// Scores a dart, then goes back to Single ready for the next one.
+    private func enter(_ hit: DartHit) {
+        multiplier = .single
+        store.recordDart(hit)
+    }
+
+    private var playerScores: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: min(max(store.players.count, 1), 2)), spacing: 8) {
+            ForEach(Array(store.players.enumerated()), id: \.element.id) { index, player in
+                let isCurrent = index == store.currentPlayerIndex
+                HStack {
+                    Text(player.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
                     Text(scoreText(for: player))
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(Theme.cream)
-                        .accessibilityIdentifier("manualScore")
+                        .font(.title2.weight(.heavy).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
+                .foregroundStyle(isCurrent ? Color.black : Theme.cream)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(isCurrent ? Theme.gold : Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(player.name), \(scoreText(for: player))")
+                .accessibilityAddTraits(isCurrent ? .isSelected : [])
+                .accessibilityIdentifier("manualPlayer-\(player.name)")
             }
-            HStack(spacing: 8) {
-                ForEach(0..<3, id: \.self) { index in
-                    let hit = store.visitDarts.indices.contains(index) ? store.visitDarts[index] : nil
-                    let isLast = index == store.visitDarts.count - 1
-                    Text(hit?.shortLabel ?? "Dart \(index + 1)")
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(hit == nil ? Color.secondary : Theme.cream)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(Theme.panelRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(isLast ? Theme.gold : Color.clear, lineWidth: 2)
-                        )
-                        .accessibilityIdentifier("manualDartSlot\(index + 1)")
-                }
-            }
-            Text(store.statusMessage)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(store.lastVisitWasBust ? Theme.bust : Theme.cream.opacity(0.75))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .accessibilityIdentifier("manualStatus")
         }
-        .padding(10)
+    }
+
+    private var visitBar: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<3, id: \.self) { index in
+                let hit = store.visitDarts.indices.contains(index) ? store.visitDarts[index] : nil
+                let isNext = canThrow && index == store.visitDarts.count
+                Text(hit?.shortLabel ?? "Dart \(index + 1)")
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(hit == nil ? Color.secondary : Theme.cream)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Theme.panelRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(isNext ? Theme.gold : Color.clear, lineWidth: 2)
+                    )
+                    .accessibilityIdentifier("manualDartSlot\(index + 1)")
+            }
+            Text("\(displayedVisitTotal)")
+                .font(.title3.weight(.heavy).monospacedDigit())
+                .foregroundStyle(Theme.gold)
+                .frame(minWidth: 42)
+                .accessibilityIdentifier("manualVisitTotal")
+            Button {
+                multiplier = .single
+                store.confirmNextPlayer()
+            } label: {
+                Text(store.continuesWithSamePlayer ? "Next visit" : "Next player")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.black)
+                    .frame(width: 104, height: 44)
+                    .background(Theme.win, in: Capsule())
+            }
+            .buttonStyle(KeypadButtonStyle())
+            .disabled(store.phase != .visitComplete)
+            .accessibilityIdentifier("manualNextPlayerButton")
+        }
+        .padding(8)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var multiplierRow: some View {
-        let dart = store.replaceableDart
-        return VStack(spacing: 6) {
-            Text(dart == nil
-                 ? "Tap a number, then tap Double or Triple if needed."
-                 : "Change the last dart:")
-                .font(.caption)
-                .foregroundStyle(Theme.cream.opacity(0.7))
-            HStack(spacing: 8) {
-                ForEach(DartMultiplier.allCases) { multiplier in
-                    let available = dart.map { !($0.segment == 25 && multiplier == .triple) } ?? false
-                    let selected = dart?.multiplier == multiplier
-                    let points = dart.map { DartHit(segment: $0.segment, multiplier: multiplier).points }
-                    Button {
-                        store.changeLastDart(to: multiplier)
-                    } label: {
-                        VStack(spacing: 1) {
-                            Text(multiplier.title)
-                                .font(.subheadline.weight(.bold))
-                            Text(available ? "\(points ?? 0)" : "—")
-                                .font(.caption.monospacedDigit())
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
+    /// Single, Double, and Triple choose what the next number scores. Bull and Outer score straight away.
+    private var bedRow: some View {
+        HStack(spacing: 8) {
+            ForEach(DartMultiplier.allCases) { option in
+                let selected = multiplier == option
+                Button {
+                    multiplier = option
+                } label: {
+                    Text(option.title)
+                        .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                         .foregroundStyle(selected ? Color.black : Theme.cream)
-                        .background(selected ? Theme.gold : Theme.panelRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .opacity(available ? 1 : 0.4)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!available)
-                    .accessibilityIdentifier("manualMultiplier-\(multiplier.title)")
-                    .accessibilityLabel(multiplier.title)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
+                        .background(selected ? Theme.gold : Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(KeypadButtonStyle())
+                .disabled(!canThrow)
+                .accessibilityIdentifier("manualMultiplier-\(option.title)")
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
+            bullKey("Bull", points: 50, id: "manualKey-bull", hit: .innerBull)
+            bullKey("Outer", points: 25, id: "manualKey-25", hit: .outerBull)
         }
     }
 
+    private func bullKey(_ title: String, points: Int, id: String, hit: DartHit) -> some View {
+        Button {
+            enter(hit)
+        } label: {
+            VStack(spacing: 0) {
+                Text(title).font(.subheadline.weight(.bold))
+                Text("\(points)").font(.caption.weight(.semibold).monospacedDigit())
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .foregroundStyle(Theme.cream)
+            .background(Theme.panelRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isTarget(25) ? Theme.gold : Color.white.opacity(0.06), lineWidth: isTarget(25) ? 2 : 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(KeypadButtonStyle())
+        .disabled(!canThrow)
+        .accessibilityLabel("\(title) \(points)")
+        .accessibilityIdentifier(id)
+    }
+
     private func numberKey(_ number: Int) -> some View {
-        key("\(number)", id: "manualKey-\(number)", highlighted: isTarget(number)) {
-            store.recordDart(.single(number))
+        key("\(multiplier.prefix)\(number)", id: "manualKey-\(number)", highlighted: isTarget(number)) {
+            enter(DartHit(segment: number, multiplier: multiplier))
         }
         .disabled(!canThrow)
     }
 
-    private func key(_ title: String, id: String, highlighted: Bool = false, action: @escaping () -> Void) -> some View {
+    private func key(_ title: String, id: String, highlighted: Bool = false, fill: Color = Theme.panelRaised, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.title3.weight(.bold).monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(Theme.cream)
-                .background(Theme.panelRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(highlighted ? Theme.gold : Color.white.opacity(0.06), lineWidth: highlighted ? 2 : 1)
@@ -215,43 +270,16 @@ struct ManualEntrySheet: View {
         .accessibilityIdentifier(id)
     }
 
-    @ViewBuilder
-    private var footerAction: some View {
-        if store.phase == .visitComplete {
-            Button {
-                store.confirmNextPlayer()
-            } label: {
-                Text(store.continuesWithSamePlayer ? "Next visit" : "Next player")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.gold)
-            .foregroundStyle(.black)
-            .accessibilityIdentifier("manualNextPlayerButton")
-        } else if !canThrow {
-            Button {
-                dismiss()
-            } label: {
-                Text("Done")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.gold)
-            .foregroundStyle(.black)
-            .accessibilityIdentifier("manualDoneButton")
-        }
-    }
-
     private var displayedVisitTotal: Int {
         canThrow ? store.visitTotal : (store.lastVisitTotal ?? store.visitTotal)
     }
 
     private func scoreText(for player: Player) -> String {
         switch store.settings.kind {
-        case .x01: return "Remaining \(player.remaining)"
+        case .x01: return "\(player.remaining)"
         case .aroundTheClock: return "Aim \(player.clockLabel)"
         case .shanghai: return "Aim \(store.shanghaiTarget) · \(player.points)"
-        case .cricket, .countUp: return "Score \(player.points)"
+        case .cricket, .countUp: return "\(player.points)"
         }
     }
 

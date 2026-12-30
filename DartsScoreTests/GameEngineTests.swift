@@ -163,20 +163,41 @@ final class GameEngineTests: XCTestCase {
         XCTAssertEqual(game.players.count, 1)
     }
 
-    func testOnlyTheDartJustScoredCanBeReplaced() {
-        var game = makeGame(startingScore: 40, doubleOut: true)
-        XCTAssertFalse(game.canReplaceLastDart)
+    func testBustRemovesTheVisitDartsAndMovesToTheNextPlayer() {
+        var game = makeGame()
+        _ = game.recordDart(.triple(20))
         _ = game.recordDart(.single(20))
-        XCTAssertTrue(game.canReplaceLastDart)
+        XCTAssertEqual(game.currentPlayer?.remaining, 421)
+
+        game.bustAndAdvance()
+        XCTAssertEqual(game.players[0].remaining, 501)
+        XCTAssertEqual(game.currentPlayer?.name, "Bob")
+        XCTAssertEqual(game.phase, .throwing)
+        XCTAssertTrue(game.visitDarts.isEmpty)
 
         game.undo()
-        XCTAssertEqual(game.recordDart(.double(20)), .checkout)
-        XCTAssertTrue(game.canReplaceLastDart)
+        XCTAssertEqual(game.currentPlayer?.name, "Alice")
+        XCTAssertEqual(game.currentPlayer?.remaining, 421)
+        XCTAssertEqual(game.visitDarts, [.triple(20), .single(20)])
+    }
 
-        var other = makeGame()
-        _ = other.recordDart(.single(20))
-        other.endVisitEarly()
-        XCTAssertFalse(other.canReplaceLastDart)
+    func testBustOnlyAppliesToCountdownGames() {
+        var game = GameEngine(
+            players: [Player(name: "Alice", remaining: 501), Player(name: "Bob", remaining: 501)],
+            settings: GameSettings(kind: .countUp, startingScore: 501, doubleOut: true)
+        )
+        _ = game.recordDart(.single(20))
+        game.bustAndAdvance()
+        XCTAssertEqual(game.currentPlayer?.name, "Alice")
+        XCTAssertEqual(game.currentPlayer?.points, 20)
+    }
+
+    func testEndingATurnWithNoDartsCanBeUndone() {
+        var game = makeGame()
+        game.endVisitEarly()
+        XCTAssertEqual(game.currentPlayer?.name, "Bob")
+        game.undo()
+        XCTAssertEqual(game.currentPlayer?.name, "Alice")
     }
 
     func testSoloPracticeVisitReturnsToTheSamePlayer() throws {

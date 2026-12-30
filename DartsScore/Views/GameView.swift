@@ -33,7 +33,7 @@ struct GameView: View {
                         winnerOverlay(winnerID: winnerID, matchOver: true)
                     }
                     if let recordBreak = store.recordBreak, !showManual {
-                        recordBreakOverlay(recordBreak)
+                        RecordBreakOverlay(record: recordBreak)
                     }
                 }
             }
@@ -400,8 +400,13 @@ struct GameView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("winnerOverlay")
     }
+}
 
-    private func recordBreakOverlay(_ record: RecordBreak) -> some View {
+struct RecordBreakOverlay: View {
+    @EnvironmentObject private var store: GameStore
+    let record: RecordBreak
+
+    var body: some View {
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea()
             VStack(spacing: 14) {
