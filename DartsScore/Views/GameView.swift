@@ -76,13 +76,15 @@ struct GameView: View {
                 AmendPlayerSheet(playerID: player.id)
                     .environmentObject(store)
             }
-            .alert("Reset this match?", isPresented: $confirmReset) {
-                Button("Reset match", role: .destructive) {
+            .alert(store.isPractice ? "Reset this practice?" : "Reset this match?", isPresented: $confirmReset) {
+                Button(store.isPractice ? "Reset practice" : "Reset match", role: .destructive) {
                     store.resetCurrentMatch()
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Scores go back to the start. The same players and game stay selected.")
+                Text(store.isPractice
+                     ? "Scores go back to the start. You stay in this practice game."
+                     : "Scores go back to the start. The same players and game stay selected.")
             }
             .alert("Finished on a double?", isPresented: $showCheckoutConfirm) {
                 Button("Yes, checkout") {
@@ -232,7 +234,7 @@ struct GameView: View {
                 Button("Manual") { showManual = true }
                     .accessibilityIdentifier("manualButton")
                 if store.phase == .visitComplete {
-                    Button("Next player") { store.confirmNextPlayer() }
+                    Button(store.continuesWithSamePlayer ? "Next visit" : "Next player") { store.confirmNextPlayer() }
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.gold)
                         .foregroundStyle(.black)
@@ -328,11 +330,25 @@ struct GameView: View {
     private var matchCaption: String {
         let format = store.settings.bestOf == 1 ? "1 game" : "Best of \(store.settings.bestOf)"
         let game = store.settings.kind == .x01 ? "\(store.settings.startingScore)" : store.settings.kind.title
+        let prefix = store.isPractice ? "Practice · " : ""
         if store.settings.kind.usesCountdown {
             let finish = store.settings.doubleOut ? "Double to win" : "Straight out"
+            if store.isPractice {
+                return "\(prefix)\(game) · \(finish)"
+            }
             return "\(game) · \(format) · First to \(store.gamesToWin) · \(finish)"
         }
+        if store.isPractice {
+            return "\(prefix)\(game)"
+        }
         return "\(game) · \(format) · First to \(store.gamesToWin)"
+    }
+
+    private func practiceTitle(matchOver: Bool) -> String {
+        if store.isPractice {
+            return "Practice finished"
+        }
+        return matchOver ? "Match won" : "Game shot"
     }
 
     private func winnerOverlay(winnerID: UUID, matchOver: Bool) -> some View {
@@ -340,23 +356,33 @@ struct GameView: View {
         return ZStack {
             Color.black.opacity(0.62).ignoresSafeArea()
             VStack(spacing: 16) {
-                Text(matchOver ? "Match won" : "Game shot")
+                Text(practiceTitle(matchOver: matchOver))
                     .font(.largeTitle.weight(.heavy))
                     .foregroundStyle(Theme.gold)
                 Text(winner?.name ?? "Winner")
                     .font(.title.weight(.bold))
                     .foregroundStyle(Theme.cream)
-                Text(store.matchScoreline)
+                Text(store.isPractice ? "Practice stays off the league table" : store.matchScoreline)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("matchScoreline")
                 if matchOver {
-                    Button("League table") { showLeague = true }
-                        .accessibilityIdentifier("matchLeagueButton")
-                    Button("New match") { store.showSetupForNewMatch() }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Theme.gold)
-                        .foregroundStyle(.black)
-                        .accessibilityIdentifier("newMatchButton")
+                    if store.isPractice {
+                        Button("Practice again") { store.practiceAgain() }
+                            .buttonStyle(.borderedProminent)
+                            .tint(Theme.gold)
+                            .foregroundStyle(.black)
+                            .accessibilityIdentifier("practiceAgainButton")
+                        Button("Home") { store.showSetupForNewMatch() }
+                            .accessibilityIdentifier("newMatchButton")
+                    } else {
+                        Button("League table") { showLeague = true }
+                            .accessibilityIdentifier("matchLeagueButton")
+                        Button("New match") { store.showSetupForNewMatch() }
+                            .buttonStyle(.borderedProminent)
+                            .tint(Theme.gold)
+                            .foregroundStyle(.black)
+                            .accessibilityIdentifier("newMatchButton")
+                    }
                 } else {
                     Button("Next game") { store.startNextLeg() }
                         .buttonStyle(.borderedProminent)
@@ -371,6 +397,7 @@ struct GameView: View {
             .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .padding(24)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("winnerOverlay")
     }
 

@@ -179,6 +179,27 @@ final class GameEngineTests: XCTestCase {
         XCTAssertFalse(other.canReplaceLastDart)
     }
 
+    func testSoloPracticeVisitReturnsToTheSamePlayer() throws {
+        let settings = GameSettings(startingScore: 501, doubleOut: true, bestOf: 1, practice: true)
+        let decoded = try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertTrue(decoded.practice)
+
+        var game = GameEngine(
+            players: [Player(name: "Cara", remaining: 501)],
+            settings: settings
+        )
+        XCTAssertEqual(game.recordDart(.single(20)), .recorded)
+        XCTAssertEqual(game.recordDart(.single(20)), .recorded)
+        XCTAssertEqual(game.recordDart(.single(20)), .recorded)
+        XCTAssertEqual(game.phase, .visitComplete)
+        XCTAssertEqual(game.currentPlayer?.remaining, 441)
+
+        game.confirmNextPlayer()
+        XCTAssertEqual(game.phase, .throwing)
+        XCTAssertEqual(game.currentPlayer?.name, "Cara")
+        XCTAssertEqual(game.currentPlayer?.remaining, 441)
+    }
+
     func testUndoRestoresPreviousDart() {
         var game = makeGame()
         _ = game.recordDart(.triple(20))

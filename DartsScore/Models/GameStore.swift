@@ -101,6 +101,9 @@ final class GameStore: ObservableObject {
     var dartsLeft: Int { engine.dartsLeft }
     var gamesToWin: Int { engine.gamesToWin }
     var matchScoreline: String { engine.matchScoreline }
+    var isPractice: Bool { engine.settings.practice }
+    /// After a visit, the same player throws again when nobody else is in the game.
+    var continuesWithSamePlayer: Bool { engine.players.count == 1 }
 
     func recordDart(_ hit: DartHit) {
         let playerName = engine.currentPlayer?.name
@@ -324,6 +327,31 @@ final class GameStore: ObservableObject {
         persist()
     }
 
+    /// One player throws the chosen game on their own. The result stays off the league table.
+    func startPractice(playerName: String, kind: GameKind, startingScore: Int, doubleOut: Bool) {
+        let trimmed = playerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, roster.contains(where: { $0.name == trimmed }) else { return }
+
+        recordedMatchID = nil
+        engine.startMatch(
+            players: [Player(name: trimmed, remaining: startingScore)],
+            settings: GameSettings(kind: kind, startingScore: startingScore, doubleOut: doubleOut, bestOf: 1, practice: true)
+        )
+        isShowingSetup = false
+        canContinueMatch = false
+        persist()
+    }
+
+    func practiceAgain() {
+        guard engine.settings.practice, let name = engine.players.first?.name else { return }
+        startPractice(
+            playerName: name,
+            kind: engine.settings.kind,
+            startingScore: engine.settings.startingScore,
+            doubleOut: engine.settings.doubleOut
+        )
+    }
+
     func continueMatch() {
         guard canContinueMatch else { return }
         isShowingSetup = false
@@ -452,6 +480,13 @@ final class GameStore: ObservableObject {
     }
 
     private func syncLeague() {
+        if engine.settings.practice {
+            if let recordedMatchID {
+                league.remove(id: recordedMatchID)
+                self.recordedMatchID = nil
+            }
+            return
+        }
         if case .matchWon(let winnerID) = engine.phase {
             guard recordedMatchID == nil else { return }
             let winnerName = engine.players.first(where: { $0.id == winnerID })?.name ?? "Winner"

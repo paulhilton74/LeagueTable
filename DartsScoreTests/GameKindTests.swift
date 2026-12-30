@@ -27,5 +27,6 @@ final class GameKindTests: XCTestCase {
         let settings = try JSONDecoder().decode(GameSettings.self, from: json)
         XCTAssertEqual(settings.kind, .x01)
         XCTAssertEqual(settings.startingScore, 501)
+        XCTAssertFalse(settings.practice)
     }
 }
