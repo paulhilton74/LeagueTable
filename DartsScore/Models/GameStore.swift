@@ -106,6 +106,7 @@ final class GameStore: ObservableObject {
     var continuesWithSamePlayer: Bool { engine.players.count == 1 }
 
     func recordDart(_ hit: DartHit) {
+        guard engine.phase == .throwing else { return }
         let playerName = engine.currentPlayer?.name
         let dartsBefore = engine.visitDarts.count
         pushHighScoreUndo()
@@ -119,26 +120,7 @@ final class GameStore: ObservableObject {
         persist()
     }
 
-    var replaceableDart: DartHit? {
-        guard engine.canReplaceLastDart, let last = engine.visitDarts.last, !last.isMiss else { return nil }
-        return last
-    }
-
     var shanghaiTarget: Int { engine.shanghaiTarget }
-
-    func changeLastDart(to multiplier: DartMultiplier) {
-        guard let last = replaceableDart, last.multiplier != multiplier else { return }
-        guard !(last.segment == 25 && multiplier == .triple) else { return }
-        engine.undo()
-        if let previous = highScoreUndoStack.popLast() {
-            highScores = previous
-        }
-        if let previousDarts = dartHistoryUndoStack.popLast() {
-            dartHistory = previousDarts
-        }
-        recordBreak = nil
-        recordDart(DartHit(segment: last.segment, multiplier: multiplier))
-    }
 
     func recordManualVisit(total: Int, finishedOnDouble: Bool) {
         let playerName = engine.currentPlayer?.name
@@ -177,6 +159,13 @@ final class GameStore: ObservableObject {
     func endVisitEarly() {
         pushHighScoreUndo()
         engine.endVisitEarly()
+        persist()
+    }
+
+    func bustAndAdvance() {
+        guard engine.settings.kind == .x01, engine.phase == .throwing else { return }
+        pushHighScoreUndo()
+        engine.bustAndAdvance()
         persist()
     }
 

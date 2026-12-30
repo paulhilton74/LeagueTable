@@ -204,14 +204,6 @@ struct GameEngine: Equatable {
         return outcomeAfterApplyingVisit()
     }
 
-    /// True when the most recent change was scoring the last dart of this visit.
-    var canReplaceLastDart: Bool {
-        guard let previous = history.last, !snapshot.visitDarts.isEmpty else { return false }
-        return previous.phase == .throwing
-            && previous.currentPlayerIndex == snapshot.currentPlayerIndex
-            && previous.visitDarts.map(\.id) == snapshot.visitDarts.dropLast().map(\.id)
-    }
-
     mutating func recordManualVisit(total: Int, finishedOnDouble: Bool) -> DartOutcome {
         guard snapshot.settings.kind == .x01 else { return .ignored }
         guard snapshot.phase == .throwing, let player = currentPlayer else { return .ignored }
@@ -281,17 +273,27 @@ struct GameEngine: Equatable {
 
     mutating func endVisitEarly() {
         guard snapshot.phase == .throwing, currentPlayer != nil else { return }
+        pushHistory()
         guard !snapshot.visitDarts.isEmpty else {
             advanceToNextPlayer()
             return
         }
-        pushHistory()
         snapshot.phase = .visitComplete
         snapshot.lastVisitTotal = visitTotal
         if let player = currentPlayer {
             snapshot.statusMessage = visitFinishedMessage(for: player)
         }
         finishRoundGameIfNeeded()
+    }
+
+    /// Calls the visit a bust: its darts stop counting and the next player throws.
+    mutating func bustAndAdvance() {
+        guard snapshot.settings.kind == .x01, snapshot.phase == .throwing, let player = currentPlayer else { return }
+        pushHistory()
+        let restored = snapshot.visitStartRemaining
+        snapshot.players[snapshot.currentPlayerIndex].remaining = restored
+        advanceToNextPlayer()
+        snapshot.statusMessage = "\(player.name) bust, stays on \(restored). \(snapshot.statusMessage)"
     }
 
     mutating func confirmNextPlayer() {

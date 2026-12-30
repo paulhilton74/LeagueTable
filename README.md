@@ -18,7 +18,7 @@ An iPhone and iPad app for keeping darts scores the way a match is actually play
 - Practice lets one player throw the selected game on their own. After each visit the same player throws again. A finished practice game stays off the league table, and those darts still count on the heatmap.
 - Each player's highest 3-dart score is kept. When a player beats their record, the app shouts it out and shows a popup.
 - A saved player roster. Add players once, then tick who is playing each match. Sitting a player out keeps their league scores.
-- Manual entry on a number keypad. Tap a number to score it, then tap Double or Triple to change that dart. Visit totals and a remaining-score adjustment field are there too.
+- Manual entry on a number keypad. Tap a number to score a single, or tap Double or Triple first. Each tap moves on to the next dart and goes back to Single. In 501, Bust drops the darts from that visit and moves to the next player. Visit totals and a remaining-score adjustment field are there too.
 - Undo, early end of turn, and the next game after a checkout.
 
 ## Run
